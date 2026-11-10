@@ -38,11 +38,15 @@ The check validates every document with both validators the schema generates:
   Claims and evaluations cite files by their Raw IRI, which names no record,
   so they conform on their own; they are still checked merged with the
   records, as the graph store holds them. Evidence records reference Activity
-  records by IRI (wasGeneratedBy), and a revision references an earlier
-  Evidence record (wasRevisionOf); the shapes require each to be an
-  rfs:Activity or an rfs:Evidence. So each document is checked together with
-  the Turtle gen-rdf wrote for the records it can reference: a claim or
-  evaluation with the Evidence and Activity records, an Evidence record with
+  records by IRI (wasGeneratedBy), a revision references an earlier Evidence
+  record (wasRevisionOf), and a SoftwareAgent version record names the record
+  for its software by rid (isVersionOf); the shapes require each to be an
+  rfs:Activity, an rfs:Evidence or a prov:SoftwareAgent. So each document is
+  checked together with the Turtle gen-rdf wrote for the records it can
+  reference. Every document is merged with the SoftwareAgent records, since a
+  version record may be inlined in it or in an Activity record merged with
+  it, as a Capture inlines the sensor version. A claim or evaluation is also
+  merged with the Evidence and Activity records, and an Evidence record with
   the Activity records and the other Evidence records, excluding its own
   stored copy, since merged with itself its digest (a blank node) would be
   duplicated.
@@ -77,6 +81,11 @@ For each example with citations, a claim's hasEvidenceCitation or a
 requirement's requirementSource, the check also changes a selector and requires
 that the cited file IRIs and the Evidence records that describe them (their
 sourceFile) stay the same, while the citing document's graph changes.
+
+The first generic claim example is also checked with a sensor's version
+record as its claimant. SHACL must accept it, which it does only merged with
+the SoftwareAgent records, because the version record names the record for
+its software by rid.
 
 The generic examples are GenericClaims, GenericEvaluations and
 GenericRequirements, whose shapes are closed. The base Claim, Evaluation and
@@ -178,7 +187,11 @@ RECORD_GLOBS = {
         "data/playground/Capture/*.ttl",
         "data/playground/Review/*.ttl",
     ],
+    "agent": ["data/playground/SoftwareAgent/*.ttl"],
 }
+# A version record, and the example checked with it as claimant.
+VERSION_RECORD = "data/playground/SoftwareAgent/SoftwareAgent-meeting-sensor-1.4.2.yaml"
+VERSION_CLAIMANT_FIXTURE = "data/playground/Claim/GenericClaim-001.yaml"
 ACTIVITY_CLASSES = {"GenericActivity", "Capture", "Review"}
 ACTIVITY_TYPES = {rdflib.URIRef("https://framework.regen.network/schema/" + name) for name in ACTIVITY_CLASSES}
 EVIDENCE_TYPE = rdflib.URIRef("https://framework.regen.network/schema/Evidence")
@@ -348,7 +361,7 @@ def as_extension(view, graph, class_name, without=None):
 
 
 def record_store():
-    """The Evidence and Activity records as the graph store holds them: gen-rdf's Turtle."""
+    """The Evidence, Activity and SoftwareAgent records as the graph store holds them: gen-rdf's Turtle."""
     store = {}
     for kind, patterns in RECORD_GLOBS.items():
         paths = sorted(path for pattern in patterns for path in glob.glob(pattern))
@@ -369,23 +382,26 @@ def record_store():
 def with_store(graph, store, class_name=None):
     """Return graph merged with the records a document of class_name can reference.
 
-    An Activity correction references an earlier Activity, and an Evidence
-    revision an earlier Evidence record. Each is merged with the other records
-    of its kind except its own stored copy, found by the document's own
-    Activity or Evidence IRI, so nested blank nodes, such as a digest, are not
-    duplicated. Matching any IRI it holds would also leave out the records it
-    replaces or revises: the agents it names are IRIs (their rids), and other
-    records name the same agents. An Evidence record also references Activity
-    records."""
+    Every document is merged with the SoftwareAgent records: a version record,
+    inlined in the document or in an Activity record merged with it, names the
+    record for its software by rid. An Activity correction references an
+    earlier Activity, and an Evidence revision an earlier Evidence record. Each
+    is merged with the other records of its kind except its own stored copy,
+    found by the document's own Activity or Evidence IRI, so nested blank
+    nodes, such as a digest, are not duplicated. Matching any IRI it holds
+    would also leave out the records it replaces or revises: the agents it
+    names are IRIs (their rids), and other records name the same agents. An
+    Evidence record also references Activity records."""
+    merged = rdflib.Graph()
+    merged += graph
+    merged += store["agent"]
     if class_name in ACTIVITY_CLASSES:
-        merged = graph + hierarchy()
+        merged += hierarchy()
         own_iris = {s for s, kind in graph.subject_objects(RDF.type) if kind in ACTIVITY_TYPES}
         for record in store["activity_records"]:
             if not own_iris.intersection(record.subjects()):
                 merged += record
         return merged
-    merged = rdflib.Graph()
-    merged += graph
     merged += store["activity"]
     if class_name == "Evidence":
         own_iris = set(graph.subjects(RDF.type, EVIDENCE_TYPE))
@@ -530,6 +546,16 @@ def main(mode):
                 print(f"✅ {example}: changing a selector changes the citation, not the cited files or the Evidence records describing them")
             else:
                 print(f"❌ {example}: changing a selector changed the cited files or their Evidence records, or nothing")
+                failures += 1
+        if fixture == VERSION_CLAIMANT_FIXTURE:
+            data = yaml.safe_load(Path(fixture).read_text())
+            data["assertedBy"] = [yaml.safe_load(Path(VERSION_RECORD).read_text())]
+            graph = lexical_graph(build(module, class_name, fixture, data), "json-ld")
+            conforms, messages = shacl_report(with_store(graph, store, class_name), module["shapes"])
+            if conforms:
+                print(f"✅ {example} with a software version as claimant: conforms to SHACL")
+            else:
+                print(f"❌ {example} with a software version as claimant: SHACL violations {messages}")
                 failures += 1
         if class_name in OPEN_BASES:
             base, required = OPEN_BASES[class_name]
