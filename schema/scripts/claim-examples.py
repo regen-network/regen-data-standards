@@ -53,7 +53,8 @@ The check validates every document with both validators the schema generates:
   document's file, which an Evidence record describes, so both are checked
   with these records too.
   An Activity correction can reference an earlier Activity with replaces, so it
-  is checked with the other Activity records, excluding its own stored copy.
+  is checked with the other Activity records, excluding its own stored copy,
+  found by its Activity IRI.
 
 Each example must be current, its JSON-LD graph isomorphic to the fixture's
 published Turtle (run make gen-rdf first), and accepted by both validators. Each
@@ -179,6 +180,8 @@ RECORD_GLOBS = {
     ],
 }
 ACTIVITY_CLASSES = {"GenericActivity", "Capture", "Review"}
+ACTIVITY_TYPES = {rdflib.URIRef("https://framework.regen.network/schema/" + name) for name in ACTIVITY_CLASSES}
+EVIDENCE_TYPE = rdflib.URIRef("https://framework.regen.network/schema/Evidence")
 GRAPH_MARK = "# graph: with the Evidence records"
 HIERARCHY = "data/playground/vocabulary/hierarchy.ttl"
 # The abstract base each generic class stands for, whose shape is open, and a
@@ -367,12 +370,16 @@ def with_store(graph, store, class_name=None):
     """Return graph merged with the records a document of class_name can reference.
 
     An Activity correction references an earlier Activity, and an Evidence
-    revision an earlier Evidence record. Exclude the document's own stored
-    copy so nested blank nodes, such as an operator or a digest, are not
-    duplicated. An Evidence record also references Activity records."""
-    own_iris = {s for s in graph.subjects() if isinstance(s, rdflib.URIRef)}
+    revision an earlier Evidence record. Each is merged with the other records
+    of its kind except its own stored copy, found by the document's own
+    Activity or Evidence IRI, so nested blank nodes, such as a digest, are not
+    duplicated. Matching any IRI it holds would also leave out the records it
+    replaces or revises: the agents it names are IRIs (their rids), and other
+    records name the same agents. An Evidence record also references Activity
+    records."""
     if class_name in ACTIVITY_CLASSES:
         merged = graph + hierarchy()
+        own_iris = {s for s, kind in graph.subject_objects(RDF.type) if kind in ACTIVITY_TYPES}
         for record in store["activity_records"]:
             if not own_iris.intersection(record.subjects()):
                 merged += record
@@ -381,6 +388,7 @@ def with_store(graph, store, class_name=None):
     merged += graph
     merged += store["activity"]
     if class_name == "Evidence":
+        own_iris = set(graph.subjects(RDF.type, EVIDENCE_TYPE))
         for record in store["evidence_records"]:
             if not own_iris.intersection(record.subjects()):
                 merged += record
