@@ -20,10 +20,6 @@
       "@type": "@id",
       "@id": "addressesRequirement"
     },
-    "addressesRequirementSet": {
-      "@type": "@id",
-      "@id": "addressesRequirementSet"
-    },
     "rid": "@id",
     "applicability": {
       "@id": "applicability",

@@ -217,9 +217,7 @@ classes:
 
   A shared `RequirementClaim` belongs to WP5
   ([claims#30](https://github.com/regen-network/claims/issues/30)); the requirement records
-  themselves are in [`Requirement.yaml`](../schema/src/Requirement.yaml). A claim type that answers a
-  requirement set as a whole, such as a checklist version, selects `addressesRequirementSet` the
-  same way.
+  themselves are in [`Requirement.yaml`](../schema/src/Requirement.yaml).
 - A claim about a claim set narrows `hasSubject` to `ClaimSetSubject`, with one claim type for each
   kind of statement about a set ([`docs/claim-sets.md`](claim-sets.md)).
 
