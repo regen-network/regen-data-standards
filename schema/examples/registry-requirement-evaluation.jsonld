@@ -20,6 +20,10 @@
       "@type": "@id",
       "@id": "addressesRequirement"
     },
+    "addressesRequirementSet": {
+      "@type": "@id",
+      "@id": "addressesRequirementSet"
+    },
     "rid": "@id",
     "applicability": {
       "@id": "applicability",
@@ -506,6 +510,9 @@
     },
     "ProvAgent": {
       "@id": "prov:Agent"
+    },
+    "ProvCollection": {
+      "@id": "prov:Collection"
     },
     "ProvEntity": {
       "@id": "prov:Entity"

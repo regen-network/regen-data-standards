@@ -153,6 +153,8 @@ MODULES = {
     "GenericRequirement": "src/Requirement.yaml",
     "RequirementSet": "src/Requirement.yaml",
     "Review": "src/Requirement.yaml",
+    "ClaimSet": "src/ClaimSet.yaml",
+    "ClaimSetCompletenessClaim": "src/ClaimSet.yaml",
 }
 EXAMPLES = {
     "data/playground/Claim/GenericClaim-001.yaml": "examples/generic-claim.jsonld",
@@ -188,6 +190,8 @@ EXAMPLES = {
     "data/playground/GenericRequirement/GenericRequirement-example-crediting-period.yaml": "examples/generic-requirement.jsonld",
     "data/playground/RequirementSet/RequirementSet-example-registration-2025-11.yaml": "examples/requirement-set.jsonld",
     "data/playground/Review/Review-P-001-registration.yaml": "examples/review.jsonld",
+    "data/playground/ClaimSet/ClaimSet-p-001-registration-package.yaml": "examples/claim-set.jsonld",
+    "data/playground/ClaimSetCompletenessClaim/ClaimSetCompletenessClaim-p-001-registration.yaml": "examples/claim-set-completeness-claim.jsonld",
 }
 INVALID_GLOB = "examples/*.SCHEMA-INVALID-*.yaml"
 # The records documents reference by IRI, as the graph store holds them.
