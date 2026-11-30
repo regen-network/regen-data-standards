@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Registry confirmation letter, 12 March 2026, described once and cited by IRI.
-id: regen:114mYS8xzdfuURCqUvYBPQK6hWuXoJn1zLppHpY2UciBkmz8Fawk.pdf
+# Registry confirmation letter, 12 March 2026; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR49200EW22JFXBA0FV3VW0
+sourceFile: regen:114mYS8xzdfuURCqUvYBPQK6hWuXoJn1zLppHpY2UciBkmz8Fawk.pdf
 name: Registry confirmation letter, 12 March 2026
 sourceType: TEXT
 mediaType: application/pdf

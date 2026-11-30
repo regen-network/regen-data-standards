@@ -1,7 +1,8 @@
 # expect: is not of type 'string'
-# A citation's source is the IRI of an Evidence record. The record is its own
-# document, described once; inlining it would put its description into the
-# Claim's content.
+# shacl: not enforced (inlined, the description becomes statements about an IRI that no shape restricts)
+# A citation's source is the cited file's Raw IRI. The file's description, its
+# Evidence record, is its own document, described once; inlining it would put
+# the description into the Claim's content.
 name: Hedgerow planting on plot A, spring 2026
 claimStatement: Hedgerow Cooperative planted 400 m of mixed native hedgerow on plot A.
 assertedBy:

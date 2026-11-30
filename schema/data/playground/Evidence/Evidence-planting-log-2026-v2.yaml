@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Planting log, spring 2026 (v2), described once and cited by IRI.
-id: regen:114Aa5w4ZtD87D6dKQbxt9GkBDCiFv1Pv4k9g6qqF3g2wLdoTNZo.pdf
+# Planting log, spring 2026 (v2); claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR49200WW6SPQ65MSMEDFKV
+sourceFile: regen:114Aa5w4ZtD87D6dKQbxt9GkBDCiFv1Pv4k9g6qqF3g2wLdoTNZo.pdf
 name: Planting log, spring 2026 (v2)
 sourceType: TEXT
 mediaType: application/pdf

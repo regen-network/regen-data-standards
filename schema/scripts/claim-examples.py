@@ -35,12 +35,17 @@ The check validates every document with both validators the schema generates:
   without rdflib's literal normalization so that lexical forms are checked as
   written (rdflib would otherwise rewrite a Z in assertedAt, which the
   pattern rejects, as +00:00). The generated shapes are used unchanged.
-  Claims and evaluations reference Evidence records by IRI, and Evidence
-  records reference Activity records by IRI (wasGeneratedBy); the shapes
-  require each to be an rfs:Evidence or an rfs:Activity. So each document is
-  checked together with the Turtle gen-rdf wrote for the records it can
-  reference, as the graph store holds them: a claim or evaluation with the
-  Evidence and Activity records, an Evidence record with the Activity records.
+  Claims and evaluations cite files by their Raw IRI, which names no record,
+  so they conform on their own; they are still checked merged with the
+  records, as the graph store holds them. Evidence records reference Activity
+  records by IRI (wasGeneratedBy), and a revision references an earlier
+  Evidence record (wasRevisionOf); the shapes require each to be an
+  rfs:Activity or an rfs:Evidence. So each document is checked together with
+  the Turtle gen-rdf wrote for the records it can reference: a claim or
+  evaluation with the Evidence and Activity records, an Evidence record with
+  the Activity records and the other Evidence records, excluding its own
+  stored copy, since merged with itself its digest (a blank node) would be
+  duplicated.
   Activity records are typed with a kind of Activity (GenericActivity,
   Capture), so they are merged together with the class hierarchy gen-hierarchy
   publishes, which the store holds too. An Activity correction can reference
@@ -65,8 +70,8 @@ on its own ("# expect: accepted alone"), and SHACL must reject it merged with
 the Evidence records, as the graph store merges it.
 
 For each example with citations, the check also changes a selector and
-requires that the cited Evidence IRIs and the Evidence records stay the same,
-while the citing document's graph changes.
+requires that the cited file IRIs and the Evidence records that describe them
+(their sourceFile) stay the same, while the citing document's graph changes.
 
 The generic examples are GenericClaims and GenericEvaluations, whose shapes are
 closed. The base Claim and Evaluation are abstract, so their shapes are open:
@@ -137,6 +142,7 @@ EXAMPLES = {
     "data/playground/Evaluation/GenericEvaluation-001.yaml": "examples/generic-evaluation.jsonld",
     "data/playground/Evidence/Evidence-field-records-S-001-2019-2021.yaml": "examples/evidence.jsonld",
     "data/playground/Evidence/Evidence-meeting-0042-transcript-v1.yaml": "examples/evidence-capture.jsonld",
+    "data/playground/Evidence/Evidence-planting-log-2026-v1-revision.yaml": "examples/evidence-revision.jsonld",
     "data/playground/GenericActivity/GenericActivity-field-operations-S-001-2019-2021.yaml": "examples/generic-activity.jsonld",
     "data/playground/Capture/Capture-meeting-0042-transcript-2026-05-02.yaml": "examples/capture.jsonld",
     "data/playground/Capture/Capture-meeting-0042-transcript-correction.yaml": "examples/capture-correction.jsonld",
@@ -339,14 +345,13 @@ def record_store():
 def with_store(graph, store, class_name=None):
     """Return graph merged with the records a document of class_name can reference.
 
-    An Activity correction references an earlier Activity. Exclude its own
-    stored copy so nested blank nodes, such as its operator, are not duplicated.
-    An Evidence record references Activity
-    records, and is not merged with the Evidence records, which hold it already:
-    merged with itself, its digest (a blank node) would be duplicated."""
+    An Activity correction references an earlier Activity, and an Evidence
+    revision an earlier Evidence record. Exclude the document's own stored
+    copy so nested blank nodes, such as an operator or a digest, are not
+    duplicated. An Evidence record also references Activity records."""
+    own_iris = {s for s in graph.subjects() if isinstance(s, rdflib.URIRef)}
     if class_name in ACTIVITY_CLASSES:
         merged = graph + hierarchy()
-        own_iris = {s for s in graph.subjects() if isinstance(s, rdflib.URIRef)}
         for record in store["activity_records"]:
             if not own_iris.intersection(record.subjects()):
                 merged += record
@@ -354,7 +359,11 @@ def with_store(graph, store, class_name=None):
     merged = rdflib.Graph()
     merged += graph
     merged += store["activity"]
-    if class_name != "Evidence":
+    if class_name == "Evidence":
+        for record in store["evidence_records"]:
+            if not own_iris.intersection(record.subjects()):
+                merged += record
+    else:
         merged += store["evidence"]
     return merged
 
@@ -477,12 +486,16 @@ def main(mode):
             graph = rdflib.Graph().parse(data=text, format="json-ld")
             changed = rdflib.Graph().parse(data=build(module, class_name, fixture, change_selector(data)), format="json-ld")
             source = rdflib.URIRef(module["view"].get_uri(module["view"].get_slot("source"), expand=True))
+            source_file = rdflib.URIRef(module["view"].get_uri(module["view"].get_slot("sourceFile"), expand=True))
             cited = lambda g: set(g.objects(None, source))
-            records = lambda g: {t for t in with_store(g, store) if t[0] in cited(graph)}
-            if cited(changed) == cited(graph) and records(changed) == records(graph) and not isomorphic(changed, graph):
-                print(f"✅ {example}: changing a selector changes the citation, not the cited Evidence IRIs or records")
+            def records(g):
+                merged = with_store(g, store)
+                described = {r for f in cited(g) for r in merged.subjects(source_file, f)}
+                return {t for t in merged if t[0] in described}
+            if cited(changed) == cited(graph) and records(changed) == records(graph) and records(graph) and not isomorphic(changed, graph):
+                print(f"✅ {example}: changing a selector changes the citation, not the cited files or the Evidence records describing them")
             else:
-                print(f"❌ {example}: changing a selector changed the cited Evidence, or nothing")
+                print(f"❌ {example}: changing a selector changed the cited files or their Evidence records, or nothing")
                 failures += 1
         if class_name in OPEN_BASES:
             base = OPEN_BASES[class_name]

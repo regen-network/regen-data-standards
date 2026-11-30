@@ -2,7 +2,8 @@
 # class: Evidence
 # An Evidence record carries the hash of the exact source version, so that a
 # reader can check the bytes the resolver returns.
-id: regen:113KtGPfjqcywXAFqgV5oL69iTPJpYrQhAENjaCmbZ88iigoMCea.pdf
+id: https://framework.regen.network/evidence/01KSR49200SPXV93RJCZE6RMST
+sourceFile: regen:113KtGPfjqcywXAFqgV5oL69iTPJpYrQhAENjaCmbZ88iigoMCea.pdf
 name: Example project plan v2.1
 sourceType: TEXT
 mediaType: application/pdf

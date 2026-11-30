@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Land cover map 2018, described once and cited by IRI.
-id: regen:113zSXBVWLq5Dds9aiLYEoPkwT8kShf8EnXv5xdyU9Rza9R5oZsP.raw
+# Land cover map 2018; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR49200GT87CHD75DE4TNJJ
+sourceFile: regen:113zSXBVWLq5Dds9aiLYEoPkwT8kShf8EnXv5xdyU9Rza9R5oZsP.raw
 name: Land cover map 2018
 sourceType: DATASET
 contentHash:

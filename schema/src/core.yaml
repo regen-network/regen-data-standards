@@ -6,6 +6,7 @@ prefixes:
   rfs: https://framework.regen.network/schema/
   qudt: http://qudt.org/schema/qudt/
   unit: http://qudt.org/vocab/unit/
+  prov: http://www.w3.org/ns/prov#
 
 default_prefix: rfs
 
@@ -38,6 +39,20 @@ slots:
       language applies to.
     range: string
     pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+  wasRevisionOf:
+    slot_uri: prov:wasRevisionOf
+    description: >-
+      Identifier of the exact, immutable earlier version this resource revises
+      (a PROV revision, itself a derivation, so do not also state
+      prov:wasDerivedFrom for it). PROV infers that the two versions are
+      aspects of the same thing (alternateOf); a resource that merely builds on
+      another is not its revision. It must name one version, never a logical
+      or version-family identifier. Stating a revision neither makes this
+      version current nor carries over any evaluation of the earlier one;
+      which version an application accepts is maintained outside the
+      resource. The value is a bare IRI: this schema does not describe the
+      earlier version, so the slot names no class.
+    range: uriorcurie
   identifier:
     slot_uri: schema:identifier
     description: Unique identifier for the resource / entity.

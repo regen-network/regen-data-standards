@@ -25,18 +25,21 @@ flowchart LR
       PLC[C06PlotClaim]
     end
     A[Evaluation]
+    F["File (Raw IRI)"]
     E[Evidence]
     ACT[Activity]
     OP["Agent: an operator, or the sensor version for a Capture"]
     S["Subjects: Project, Cohort, Site, Plot"]
 
     PC & CC & SC & PLC -- hasSubject --> S
-    PC & CC & SC & PLC -- "hasEvidenceCitation (source + optional selectors)" --> E
+    PC & CC & SC & PLC -- "hasEvidenceCitation (source + optional selectors)" --> F
     A -- "hasTarget (e.g. a verifier's finding → a developer's claim)" --> PC
     A -- "hasTarget (e.g. a registry's confirmation → the verifier's finding)" --> A
-    A -- "hasTarget (an evidence support evaluation → the evidence it assesses)" --> E
+    A -- "hasTarget (an evidence support evaluation → the files it assesses)" --> F
     A -- hasSubject --> S
-    A -- hasEvidenceCitation --> E
+    A -- hasEvidenceCitation --> F
+    E -- sourceFile --> F
+    E -- "wasRevisionOf (a corrected description)" --> E
     E -- wasGeneratedBy --> ACT
     ACT -- wasAssociatedWith --> OP
 ```
@@ -55,14 +58,14 @@ claim with new evidence), not an evaluation.
 
 `hasTarget` names the exact resources an evaluation directly examines or assesses in reaching its
 conclusion. When a resource can change, the target is the particular version or snapshot assessed: an
-exact claim or evaluation version, an `Evidence` record, or a claim set (a fixed set of claim
+exact claim or evaluation version, a file by its Raw IRI, or a claim set (a fixed set of claim
 versions, identified by its ClaimSetIRI, [claims#56](https://github.com/regen-network/claims/issues/56)),
 for example when a judgment covers a whole submission. It is distinct from the focal subject and
 from the criteria applied: a land-tenure evaluation may have a project as its `hasSubject`, directly
-assess particular tenure claims or `Evidence` records through `hasTarget`, and name the governing
+assess particular tenure claims or files through `hasTarget`, and name the governing
 requirement through `appliesRequirement`. The base slot accepts any resource; a kind of evaluation
-may require it or restrict it, as [`EvidenceSupportEvaluation`](#evidencesupportevaluation) does to `Evidence`
-records. `hasTarget` never names a logical label: a finding that runs over several review rounds is a series of dated evaluations,
+may require it or restrict it, as [`EvidenceSupportEvaluation`](#evidencesupportevaluation) does to cited
+files. `hasTarget` never names a logical label: a finding that runs over several review rounds is a series of dated evaluations,
 grouped by the issuer's `findingLabel`.
 
 ## Modules
@@ -70,9 +73,9 @@ grouped by the issuer's `findingLabel`.
 | Module | Change | Imports |
 |---|---|---|
 | `Claim.yaml` | `hasClaimType` removed (see [Field migrations](#field-migrations)). | as before |
-| `ClaimVocabulary.yaml` | `hasEvidence` is replaced by `hasEvidenceCitation` on the base Claim: citations that name `Evidence` records by IRI, instead of inlining them, with optional selectors. Adds `hasTarget`, `reliesOn`, `appliesRequirement`, `addressesRequirement`, `appliesRequirementSet`, `governedBy`, `evaluationMethod`, `evaluationMethodDescription` and the `EvaluationMethodType` enum. `wasAssociatedWith` moves to `Activity.yaml`, which it imports, so importing `ClaimVocabulary` still provides it. | adds `Activity` |
-| `core.yaml` | `inLanguage` moves here from `ClaimVocabulary.yaml`, unchanged, so that `Evidence`, which `ClaimVocabulary` imports, can use it. | as before |
-| `Evidence.yaml` | Adds the source hash, language, resolver, DCMI type, format, licence reference, issue date and generating activity (`wasGeneratedBy`), the integrity-outcome terms, and the citation profile (`EvidenceCitation` with Web Annotation selectors). | adds `Activity` |
+| `ClaimVocabulary.yaml` | `hasEvidence` is replaced by `hasEvidenceCitation` on the base Claim: citations that name the cited file by its Raw IRI, with optional selectors; the file's description is an `Evidence` record, never inlined. Adds `hasTarget`, `reliesOn`, `appliesRequirement`, `addressesRequirement`, `appliesRequirementSet`, `governedBy`, `evaluationMethod`, `evaluationMethodDescription` and the `EvaluationMethodType` enum. `wasAssociatedWith` moves to `Activity.yaml`, which it imports, so importing `ClaimVocabulary` still provides it. | adds `Activity` |
+| `core.yaml` | `inLanguage` and `wasRevisionOf` move here from `ClaimVocabulary.yaml`, unchanged, so that `Evidence`, which `ClaimVocabulary` imports, can use them. | as before |
+| `Evidence.yaml` | Adds the file it describes (`sourceFile`, its Raw IRI) and revisions (`wasRevisionOf`), the source hash, language, resolver, DCMI type, format, licence reference, issue date and generating activity (`wasGeneratedBy`), the integrity-outcome terms, and the citation profile (`EvidenceCitation`, which names the file, with Web Annotation selectors). | adds `Activity` |
 | `Activity.yaml` | New: the abstract `Activity` (IRI, `name`, `description`, `wasAssociatedWith`, `replaces`), `GenericActivity` (`startDate`, `endDate`) and `Capture` (`used`, `startedAtTime`, `endedAtTime`). `startDate` and `endDate` move here from `C06Claim.yaml`. It is a separate module because `Evidence` needs it and `ClaimVocabulary` imports `Evidence`. | `Agent`, `ProvAlignment` |
 | `Evaluation.yaml` | Replaces `Attestation.yaml`: the abstract `Evaluation is_a Claim`, `GenericEvaluation`, `Scope`, and the program-agnostic kinds: the abstract `RequirementEvaluation`, `EvidenceSupportEvaluation` and `ClaimConsistencyEvaluation`, with their verdict enums. | `Claim`, `ClaimVocabulary` |
 | `RegistryReviewEvaluation.yaml` | New: the `RegistryReviewEvaluation` mixin (issuer role, conditions, required method), the kinds that declare it, `RegistryRequirementEvaluation` (`is_a RequirementEvaluation`), `RegistryFindingEvaluation` and `RegistryReportEvaluation`, `Condition`, and the review enums. | `Evaluation` |
@@ -243,7 +246,7 @@ subject satisfies a requirement is a [`RequirementEvaluation`](#requirementevalu
 
 | Field | RDF term | Range | Card. | Meaning |
 |---|---|---|---|---|
-| `hasTarget` | `rfs:hasTarget` | IRI | 1..*, set | The `Evidence` records assessed, as one body of evidence. |
+| `hasTarget` | `rfs:hasTarget` | IRI | 1..*, set | The files assessed, by their Raw IRI, as one body of evidence. The judgment is about their content, which a revision of their descriptions does not change. |
 | `assessedAgainst` | `rfs:assessedAgainst` | IRI | 1 | The exact claim version the stance and sufficiency are relative to ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-without-assessed-against.yaml) without it). |
 | `hasResult` | `rfs:hasResult` | `EvidenceSupportResult` | 1 | `outcome`, the evidential stance: whether the evidence supports or challenges the claim, or has no bearing on it; and `evidenceSufficiency`: whether it is enough to establish that stance (sufficient challenging evidence contradicts the claim), absent with `NO_BEARING` ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-no-bearing-with-sufficiency.yaml), JSON Schema only). A challenge requires a `rationale`, so the claimant can answer it ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-challenge-without-rationale.yaml), JSON Schema only). |
 
@@ -343,43 +346,62 @@ JSON Schema only).
 
 ## Evidence
 
-An `Evidence` record names one exact version of a source, says where to fetch it, lets a reader
-check the bytes, and states the usage terms that applied to that version. It is its own document:
-a claim or evaluation cites it with a citation that names it by IRI, never inlined, so a source cited
-by many claims is described once ([example](../schema/examples/claim.SCHEMA-INVALID-inlined-evidence.yaml)
-of an inlined record being rejected). Where inside the source the cited material is goes on the
-citation ([Citations](#citations)), so the record identifies the whole source.
+A cited file, the exact version of a source, is identified by its Regen Ledger Raw IRI, computed
+from its bytes. An `Evidence` record describes one such file: it says where to fetch it, lets a reader
+check the bytes, and states the usage terms that applied to it. A claim or evaluation cites the file,
+by its Raw IRI, and never inlines its description, so a file cited by many claims is described once
+([example](../schema/examples/claim.SCHEMA-INVALID-inlined-evidence.yaml) of an inlined record being
+rejected, by JSON Schema only). The record is its own document, with an IRI of its own that the claims service mints, and
+names the file in `sourceFile`. Where inside the file the cited material is goes on the citation
+([Citations](#citations)), so the record describes the whole file.
 
 | Field | RDF term | Range | Card. | Meaning |
 |---|---|---|---|---|
-| `id` | — | IRI without a fragment | 1 | The exact version cited, as a whole ([example](../schema/examples/evidence.SCHEMA-INVALID-fragment-in-iri.yaml) with a page fragment, rejected by JSON Schema only). |
+| `id` | — | IRI without a fragment | 1 | The record itself, minted by the claims service, such as `https://framework.regen.network/evidence/01KSR49200KQHDSS2KWCAS2TH3`. It identifies the description, not the file. |
+| `sourceFile` | `rfs:sourceFile` | IRI without a fragment | 1 | The file described, as its Raw IRI ([example](../schema/examples/evidence.SCHEMA-INVALID-without-source-file.yaml) without it, [example](../schema/examples/evidence.SCHEMA-INVALID-fragment-in-iri.yaml) with a page fragment). Every revision names the same file. |
 | `name`, `description` | `schema:name`, `schema:description` | string | 0..1 | Title; what it is. |
 | `sourceType` | `dcterms:type` | DCMI Type Vocabulary | 1 | `TEXT`, `DATASET`, `STILL_IMAGE`… Finer kinds a program accepts belong to its requirements. |
-| `mediaType` | `dcterms:format` | string | 0..1 | For example `application/pdf`. |
+| `mediaType` | `dcterms:format` | string | 0..1 | For example `application/pdf`. Part of the file's Raw IRI, so every revision repeats it. |
 | `inLanguage` | `schema:inLanguage` | BCP 47 tag with a 2- or 3-letter ISO 639 primary subtag | 0..1 | Language of the source's text, such as `cs` for the land register extract a claim in English cites. It says nothing about how a claim's statement was derived from the source ([example](../schema/examples/evidence.SCHEMA-INVALID-language-name.yaml) with a language name). |
 | `contentHash` | `rfs:contentHash` | `ContentDigest` (algorithm, hex digest) | 1 | Hash of the bytes of the whole cited version ([example](../schema/examples/evidence.SCHEMA-INVALID-without-hash.yaml) without it). |
 | `resolver` | `rfs:resolver` | URI | 1..*, set | Where the bytes can be fetched; the data can stay at its source. |
 | `licence` | `dcterms:license` | URI | 0..1 | The licence document or versioned terms in effect. |
 | `issued` | `dcterms:issued` | date | 0..1 | Date of the cited version. |
-| `wasGeneratedBy` | `prov:wasGeneratedBy` | IRI of an `Activity` record | 0..1 | The activity that produced the cited version: the activity behind the content, or the capture that fetched it. |
+| `wasGeneratedBy` | `prov:wasGeneratedBy` | IRI of an `Activity` record | 0..1 | The activity that produced the file: the activity behind the content, or the capture that fetched it. Every revision repeats it. |
+| `wasRevisionOf` | `prov:wasRevisionOf` | IRI of an `Evidence` record | 0..1 | The earlier record this revision corrects (see below). |
 
-One IRI identifies one version, with one hash. Two records that give the same IRI different hashes
-merge, in the graph store, into one node with two, which SHACL rejects
+One record IRI identifies one record, with one hash. Two records that give the same IRI different
+hashes merge, in the graph store, into one node with two, which SHACL rejects
 ([example](../schema/examples/evidence.SCHEMA-INVALID-second-digest.yaml): valid on its own, rejected merged
 with the published records).
+
+**Correcting a record.** A record is never changed: a correction of its description, such as a typo
+in its name, a resolver that moved or a licence, is a new record, a revision, with its own minted IRI,
+that states `wasRevisionOf` the record it corrects
+([example](../schema/examples/evidence-revision.jsonld): the planting log's record, with the resolver
+of the archive the file moved to). The revision describes the same file, so it repeats `sourceFile`,
+`mediaType`, `contentHash` and `wasGeneratedBy` unchanged: a file with other bytes or another media
+type is a different file, described by a new record that is not a revision. Further corrections
+revise the latest revision, forming a chain, and a reader uses the latest one, found by following
+`wasRevisionOf` forward, as for claims. Claims cite the file, not a record, so a revision changes no
+claim and no ClaimIRI. Who may revise a record, and the checks that a revision describes the same
+file, are the claims service's (ADR 0003 D9 on
+[claims#63](https://github.com/regen-network/claims/pull/63),
+[discussion](https://github.com/regen-network/claims/pull/63#discussion_r4525147938)).
 
 ### Citations
 
 A claim cites its evidence with `hasEvidenceCitation`, the only evidence slot: each value is an
-`EvidenceCitation` that names one `Evidence` record and can say where inside it the cited material
-is. The path from a claim to its evidence is always `rfs:hasEvidenceCitation/oa:hasSource`, so a
-cited source is written once. An `EvidenceCitation` is a local profile of a W3C Web Annotation
+`EvidenceCitation` that names one file, by its Raw IRI, and can say where inside it the cited
+material is. The path from a claim to the files it cites is always
+`rfs:hasEvidenceCitation/oa:hasSource`, and from a file to its description, the `Evidence` records
+whose `sourceFile` it is, of which a reader takes the latest revision. An `EvidenceCitation` is a local profile of a W3C Web Annotation
 resource selection (`oa:ResourceSelection`), reusing the Web Annotation terms rather than minting
 `rfs:` ones:
 
 | Field | RDF term | Range | Card. | Meaning |
 |---|---|---|---|---|
-| `source` | `oa:hasSource` | IRI of an `Evidence` record | 1 | The cited source ([example](../schema/examples/claim.SCHEMA-INVALID-citation-without-source.yaml) without it). |
+| `source` | `oa:hasSource` | Raw IRI of a file | 1 | The cited file, the `sourceFile` of the `Evidence` records that describe it ([example](../schema/examples/claim.SCHEMA-INVALID-citation-without-source.yaml) without it). |
 | `selector` | `oa:hasSelector` | `FragmentSelector` or `TextQuoteSelector` | 0..*, set | How to locate the cited segment. Several are alternative ways to locate the same segment. |
 
 | Selector | Fields | Use |
@@ -412,7 +434,7 @@ page narrowed to a quotation. In JSON-LD a citation reads as Web Annotation JSON
   ([`c06-mvp-claim.jsonld`](../schema/examples/c06-mvp-claim.jsonld)).
 
 Changing a selector changes the citation, and so the citing record's content, but never the cited
-`Evidence` IRI or record. `make -C schema check-claim-examples` checks this for every
+file's IRI or the `Evidence` records that describe it. `make -C schema check-claim-examples` checks this for every
 example with a citation.
 
 ### Who produced it, and when
@@ -453,7 +475,7 @@ is a claim citing the calendar entry ([example](../schema/examples/generic-claim
 An invitation is not attendance, so the second claim says less, and a reader can tell the two apart
 by their evidence. The time a source was produced is the activity's,
 not a field of Evidence, because PROV-O declares activities and entities disjoint. A claim reaches the
-activity through its evidence (claim → `hasEvidenceCitation` → `source` → `wasGeneratedBy` → activity); it does not
+activity through its evidence (claim → `hasEvidenceCitation` → `source`, the file → the `Evidence` record whose `sourceFile` it is → `wasGeneratedBy` → activity); it does not
 describe the activity again. The C06 claims need no domain activity of their own: no C06 registration
 requirement checks who carried out a practice, only which practices a site applies (`practices`) and
 the records that support it.
@@ -486,8 +508,8 @@ links select a description of one fetch; timestamps compare different fetches.
 **Evidence retrieval.** The earlier records and the Evidence's `wasGeneratedBy` remain unchanged.
 A query displaying a corrected capture can retrieve associated Evidence whose `wasGeneratedBy`
 names that record or any predecessor in its correction chain. This traversal does not rewrite
-the Evidence record or assert that another fetch occurred. It does not resolve how Evidence
-metadata itself can be corrected, which remains ADR 0003 Q1.
+the Evidence record or assert that another fetch occurred. An Evidence record is corrected
+separately, by a revision (see [Evidence](#evidence)).
 
 **Licence terms.** `licence` references the terms in effect by IRI: a standard licence document, or a
 versioned terms document whose IRI changes when the terms change, so a citation keeps the version it was
@@ -503,16 +525,20 @@ first candidate to reuse.
 They are not stored in claims: current availability, access and the currently offered licence change
 after the citation.
 
-**Evidence IRI.** The schema requires an IRI without a fragment and accepts any such IRI, and
-both `SHA_256` and `BLAKE2B_256` digests, so the standard does not depend on one ledger. The claims
-service's proposed rule ([ADR 0002 D9](https://github.com/regen-network/claims/blob/f23af28ceff3bdd19591f2e1c73f034b7235726d/docs/adr/0002-claim-and-snapshot-identity.md#L62-L67), [claims#60](https://github.com/regen-network/claims/pull/60)) is stricter: the `Evidence` IRI is the Regen
-Ledger Raw IRI of the cited bytes, `regen:<base58check(0x00 ‖ 0x01 ‖ BLAKE2b-256 hash)>.<ext>`, with
-the extension taken from `mediaType` (`raw` when it maps to none of the ledger's canonical
-extensions), so the record carries a `BLAKE2B_256` digest. The examples follow that rule, so the
-service admits them; their synthetic digests are not hashes of real files. LinkML reads a `regen:`
+**File and record IRIs.** The schema requires IRIs without a fragment for `id` and `sourceFile` and
+accepts any such IRIs, and both `SHA_256` and `BLAKE2B_256` digests, so the standard does not depend on
+one ledger. The claims service's proposed rule ([ADR 0002 D9](https://github.com/regen-network/claims/blob/f23af28ceff3bdd19591f2e1c73f034b7235726d/docs/adr/0002-claim-and-snapshot-identity.md#L62-L67), [claims#60](https://github.com/regen-network/claims/pull/60)) is stricter: a file's IRI, the
+citation's `source` and the record's `sourceFile`, is the Regen Ledger Raw IRI of its bytes,
+`regen:<base58check(0x00 ‖ 0x01 ‖ BLAKE2b-256 hash)>.<ext>`, with the extension taken from
+`mediaType` (`raw` when it maps to none of the ledger's canonical extensions), so the record carries a
+`BLAKE2B_256` digest; the service mints the record's own IRI,
+`https://framework.regen.network/evidence/<ulid>`. The examples follow that rule, so the service
+admits them; their synthetic digests are not hashes of real files, and their record IRIs are
+synthetic ULIDs. LinkML reads a `regen:`
 IRI as a CURIE, so `gen-rdf` passes the `regen` prefix, which expands to itself, to `linkml-convert`
 (see `schema/README.md`); the schema does not declare it, which would break JSON-LD processors. A Claim
-then pins the cited bytes through the IRI it cites. An editable source, such as a spreadsheet or
+then pins the cited bytes through the file IRI it cites, whatever revision of the description is
+current. An editable source, such as a spreadsheet or
 database, is cited through a captured export and its hash.
 
 ## Shared terms
@@ -610,13 +636,14 @@ validators.
 | [`c06-cohort-claim.jsonld`](../schema/examples/c06-cohort-claim.jsonld) | A `C06CohortClaim` |
 | [`c06-plot-claim.jsonld`](../schema/examples/c06-plot-claim.jsonld) | A `C06PlotClaim` with a tenure basis, a land-use history and a GeoPackage feature, and the land register extract and land cover maps as evidence |
 | [`c06-project-claim-statement.jsonld`](../schema/examples/c06-project-claim-statement.jsonld) | A `C06ProjectClaim` whose assertion is its statement alone |
-| [`evidence.jsonld`](../schema/examples/evidence.jsonld) | An `Evidence` record, its own document: a dataset with its hash, resolver and the IRI of the activity that generated it |
+| [`evidence.jsonld`](../schema/examples/evidence.jsonld) | An `Evidence` record, its own document: the description of a dataset file, named by its Raw IRI, with its hash, resolver and the IRI of the activity that generated it |
 | [`generic-activity.jsonld`](../schema/examples/generic-activity.jsonld) | A `GenericActivity`, its own record: the field operations behind that dataset, with their period and operator |
 | [`capture.jsonld`](../schema/examples/capture.jsonld) | A `Capture`: a sensor fetching a meeting transcript, with the sensor version that ran, the upstream record it used and its timestamps |
 | [`capture-correction.jsonld`](../schema/examples/capture-correction.jsonld), [`capture-correction-again.jsonld`](../schema/examples/capture-correction-again.jsonld) | Two successive corrections of the same capture, linked by `replaces`; timestamps describe the fetch, not the correction order |
 | [`capture-refetch.jsonld`](../schema/examples/capture-refetch.jsonld) | A separate fetch of the same source on the next day, without `replaces` |
 | [`generic-activity-correction.jsonld`](../schema/examples/generic-activity-correction.jsonld) | A correction of the field operations' end date, with `replaces` inherited from Activity |
 | [`evidence-capture.jsonld`](../schema/examples/evidence-capture.jsonld) | The `Evidence` record that capture generated |
+| [`evidence-revision.jsonld`](../schema/examples/evidence-revision.jsonld) | A revision of the planting log's `Evidence` record: the resolver of the archive the file moved to, the same file, and `wasRevisionOf` the earlier record |
 | [`generic-claim-speakers.jsonld`](../schema/examples/generic-claim-speakers.jsonld) | A `GenericClaim` that names who spoke in a meeting, citing the transcript lines each spoke |
 | [`generic-claim-participants.jsonld`](../schema/examples/generic-claim-participants.jsonld) | A `GenericClaim` that names who was invited to the same meeting, citing its calendar entry, fetched by a separate capture |
 | [`generic-evaluation.jsonld`](../schema/examples/generic-evaluation.jsonld) | A `GenericEvaluation`, with no program vocabulary, and an evaluation method with a description in the steward's words |
@@ -694,13 +721,14 @@ the source.
 | `Attestation.hasVerdict` (`VerdictType`) | `outcome` in each kind's result (`hasResult`), narrowed to that kind's values; any IRI in a `GenericEvaluationResult`. `PENDING` dropped. `VerdictType` remains in the taxonomy. |
 | `RegistryReviewOutcome` (one enum for every Registry verdict, on `outcome`) | Split by kind: `RequirementOutcome` (`ApprovedForRegistration` → `SATISFIED`, `NotApproved` → `NOT_SATISFIED`, `RequirementPending` → `UNDETERMINED`), `Applicability` (`NotApplicable` → `NOT_APPLICABLE`), `FindingResolution` (`FindingOpen` → `UNRESOLVED`, `FindingClosed` → `RESOLVED`), `VerificationOpinion`. A registration approval is an institutional decision, not a requirement outcome. |
 | `Attestation.rationale` | Unchanged |
-| `Attestation.evidenceReviewed` (bare URI) | `hasEvidenceCitation` (citations naming `Evidence` records by IRI, inherited) |
+| `Attestation.evidenceReviewed` (bare URI) | `hasEvidenceCitation` (citations naming the cited files by Raw IRI, inherited) |
 | `Attestation.attestationDate` (date) | `assertedOn` (date, inherited), or `assertedAt` (UTC datetime) when the time is known |
 | `Attestation.contentHash`, `graphIri` | Removed |
 | `Evidence` (IRI, name, description) | Adds required `sourceType`, `contentHash` and `resolver`: existing evidence must state them |
-| `hasEvidence` (inlined `Evidence` nodes, #85) | Removed. Evidence is cited with `hasEvidenceCitation`: each citation names an `Evidence` record, its own document, by IRI, with optional selectors ([discussion](https://github.com/regen-network/regen-data-standards/pull/90#discussion_r4254686250)) |
+| `hasEvidence` (inlined `Evidence` nodes, #85) | Removed. Evidence is cited with `hasEvidenceCitation`: each citation names the cited file by its Raw IRI, with optional selectors; the file's description is an `Evidence` record, its own document ([discussion](https://github.com/regen-network/regen-data-standards/pull/90#discussion_r4254686250)) |
 | `verificationMethod` (`VerificationMethodType`, required), `verificationMethodDescriptor` | `evaluationMethod` (method IRIs, optional; required on Registry reviews) and `evaluationMethodDescription`. Who evaluated is `assertedBy` and its role; how evidence was produced is its generating activity |
-| `Evidence` IRI with a fragment (`…pdf#page=16`), `Evidence.locator` | IRI without a fragment; the position is a selector on an `EvidenceCitation` (`hasEvidenceCitation`) |
+| `Evidence` IRI with a fragment (`…pdf#page=16`), `Evidence.locator` | A record IRI minted by the claims service, and the file's Raw IRI without a fragment (`sourceFile`); the position is a selector on an `EvidenceCitation` (`hasEvidenceCitation`) |
+| `Evidence` IRI = the file's Raw IRI (earlier on #90 and #99) | The record has its own minted IRI and names the file in `sourceFile`; a citation's `source` and an `EvidenceSupportEvaluation`'s `hasTarget` name the file; a corrected description is a revision (`wasRevisionOf`) ([discussion](https://github.com/regen-network/claims/pull/63#discussion_r4525147938)) |
 | `Evidence.wasGeneratedBy` (an inlined `Activity`) | The IRI of an `Activity` record of its own: a `GenericActivity`, or a `Capture` for a captured copy. `Activity` is abstract |
 
 ## Known limitations
@@ -719,16 +747,19 @@ the source.
   judgment without its kind's verdict can only be caught by the service, as for a document typed
   `Claim`. The same holds for a document typed `Activity`, which is neither a `GenericActivity` nor a
   `Capture`.
-- **A claim's identity pins the cited bytes only through a hash-derived IRI.** A claim holds the
-  `Evidence` IRI, and the hash is in the separate record, so the ClaimIRI covers the hash only if the
-  `Evidence` IRI is derived from it, as the Raw IRIs of the examples are. The schema does not require
-  this (see [Evidence IRI](#evidence)).
+- **A claim's identity pins the cited bytes only through a hash-derived file IRI.** A claim holds the
+  file's IRI, and the hash is in the separate `Evidence` record, so the ClaimIRI covers the hash only if
+  the file's IRI is derived from it, as the Raw IRIs of the examples are. The schema does not require
+  this; the claims service does (see File and record IRIs under [Evidence](#evidence)).
 - **Two digests and a duplicate look the same.** A digest is a blank node, so the same record loaded
   twice into one merged graph also has two `contentHash` values, and SHACL rejects it like a
   conflicting record. The graph store loads each record once, or keeps each document in its own
   named graph.
-- **Not checked by either validator:** that the `Evidence` IRI has no fragment (JSON Schema only: SHACL cannot match a pattern against a
-  node's IRI); and what `conformsTo` names.
+- **Not checked by either validator:** that an `Evidence` record's own IRI has no fragment (JSON
+  Schema only: SHACL cannot match a pattern against a node's IRI; the file's IRI, `sourceFile`, is
+  checked by both); that a citation does not inline the file's description (JSON Schema only: inlined,
+  the description becomes statements about an IRI that no shape restricts); and what `conformsTo`
+  names.
 - **Subject references are plain IRIs** (`appliesTo`, `project`, `cohort`, `site`), not typed nodes:
   a typed node of a `ClaimSubject` subclass would fail the generated `sh:class` check unless the
   validator is given the class hierarchy.

@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Example project plan v2.1, described once and cited by IRI.
-id: regen:113KtGPfjqcywXAFqgV5oL69iTPJpYrQhAENjaCmbZ88iigoMCea.pdf
+# Example project plan v2.1; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR49200SPXV93RJCZE6RMST
+sourceFile: regen:113KtGPfjqcywXAFqgV5oL69iTPJpYrQhAENjaCmbZ88iigoMCea.pdf
 name: Example project plan v2.1
 sourceType: TEXT
 mediaType: application/pdf

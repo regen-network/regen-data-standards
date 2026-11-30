@@ -86,6 +86,10 @@
       "@type": "@id",
       "@id": "prov:wasAssociatedWith"
     },
+    "wasRevisionOf": {
+      "@type": "@id",
+      "@id": "prov:wasRevisionOf"
+    },
     "Activity": {
       "@id": "Activity"
     },

@@ -2,11 +2,12 @@ id: https://framework.regen.network/schema/ClaimVocabulary
 name: ClaimVocabulary
 description: >-
   Shared terms that the base Claim and claim-type schemas import rather than
-  restate: attribution, citation and revision relations reused from PROV-O and
-  Dublin Core, and the language of a text. Importing this module does not make any class carry these
+  restate: attribution and citation relations reused from PROV-O and Dublin
+  Core, and the language of a text. Importing this module does not make any class carry these
   slots; a class carries only the slots it lists. The PROV relations keep
-  PROV-O's meaning, domains and ranges: a subject of wasAttributedTo or
-  wasRevisionOf is a prov:Entity, and their agent values are prov:Agent. The
+  PROV-O's meaning, domains and ranges: a subject of wasAttributedTo is a
+  prov:Entity, and its agent values are prov:Agent. The revision relation,
+  wasRevisionOf, is in core.yaml, since Evidence records use it too. The
   activity-responsibility relation, wasAssociatedWith, is defined with the
   Activity class in Activity.yaml, which this module imports.
 prefixes:
@@ -46,20 +47,6 @@ slots:
     list_elements_ordered: false
     inlined: true
     inlined_as_list: true
-  wasRevisionOf:
-    slot_uri: prov:wasRevisionOf
-    description: >-
-      Identifier of the exact, immutable earlier version this resource revises
-      (a PROV revision, itself a derivation, so do not also state
-      prov:wasDerivedFrom for it). PROV infers that the two versions are
-      aspects of the same thing (alternateOf); a resource that merely builds on
-      another is not its revision. It must name one version, never a logical
-      or version-family identifier. Stating a revision neither makes this
-      version current nor carries over any evaluation of the earlier one;
-      which version an application accepts is maintained outside the
-      resource. The value is a bare IRI: this schema does not describe the
-      earlier version, so the slot names no class.
-    range: uriorcurie
   references:
     slot_uri: dcterms:references
     description: >-
@@ -97,12 +84,12 @@ slots:
     slot_uri: rfs:hasEvidenceCitation
     description: >-
       The evidence the claimant presents for the assertion, as citations.
-      Each citation names one Evidence record by IRI (its source) and,
+      Each citation names one file by its Ledger Raw IRI (its source) and,
       optionally, selectors that locate the cited material inside it; a
-      citation without selectors cites the whole source, and a source cited
-      at several places has one citation per passage. The Evidence records
-      are their own documents, described once and never inlined, and are
-      reached through each citation's source. Whether the evidence supports
+      citation without selectors cites the whole file, and a file cited at
+      several places has one citation per passage. The file's description,
+      its Evidence records, are their own documents, never inlined, and are
+      found through the file's IRI (their sourceFile). Whether the evidence supports
       the assertion is judged separately, by evaluations. Unordered set.
     range: EvidenceCitation
     inlined: true
@@ -122,7 +109,7 @@ slots:
         Implementation: each value is an IRI, never a logical identifier or
         label. Repeatable and unordered. The base slot does not restrict what
         kind of resource a target is; a kind of evaluation may require it or
-        restrict it, as EvidenceSupportEvaluation does to Evidence records and
+        restrict it, as EvidenceSupportEvaluation does to cited files and
         ClaimConsistencyEvaluation to claim versions.
     range: uriorcurie
     multivalued: true

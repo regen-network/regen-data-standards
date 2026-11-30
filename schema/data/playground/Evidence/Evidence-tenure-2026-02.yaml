@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Land tenure workbook export, February 2026, described once and cited by IRI.
-id: regen:113fkZLhHjVUJsFCeZaTcpPVFcTGNWZY9ej1hzerXY7CXzRh74VC.csv
+# Land tenure workbook export, February 2026; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR492009VYF7T3NVKJVV1ZK
+sourceFile: regen:113fkZLhHjVUJsFCeZaTcpPVFcTGNWZY9ej1hzerXY7CXzRh74VC.csv
 name: Land tenure workbook export, February 2026
 sourceType: DATASET
 mediaType: text/csv

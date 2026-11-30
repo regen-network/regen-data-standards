@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Walkover photographs, June 2026, described once and cited by IRI.
-id: regen:113FyhiPnebgnQywYeA4JAsgbzmfK38BVzQo8A4KK1nj3DX6wcXT.raw
+# Walkover photographs, June 2026; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR49200VQKN6G37ZZATSXR3
+sourceFile: regen:113FyhiPnebgnQywYeA4JAsgbzmfK38BVzQo8A4KK1nj3DX6wcXT.raw
 name: Walkover photographs, June 2026
 sourceType: STILL_IMAGE
 mediaType: application/zip

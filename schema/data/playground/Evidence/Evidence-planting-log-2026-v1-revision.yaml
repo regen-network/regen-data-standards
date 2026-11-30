@@ -1,0 +1,16 @@
+# Synthetic example (example.org identifiers): a revision of the Evidence
+# record for Planting log, spring 2026 (v1). The cooperative moved the file to
+# its archive, so this record corrects the resolver and states wasRevisionOf
+# the earlier record. It describes the same file: sourceFile, mediaType and
+# contentHash are repeated unchanged, and claims citing the file are unchanged.
+id: https://framework.regen.network/evidence/01KW5C6M00EYWS065TK1ZFH7CG
+sourceFile: regen:1132H6LB5eo2x9ivXEryW2DBpgZ6qqZCtRmSC9PwvJREKbhdhXKG.pdf
+name: Planting log, spring 2026 (v1)
+sourceType: TEXT
+mediaType: application/pdf
+contentHash:
+  algorithm: BLAKE2B_256
+  digestValue: 0a4af441b2d6b500a6382f61f8680ea09cef972279dbd3a4927e2024011dcf26
+resolver:
+  - https://archive.example.org/hedgerow-cooperative/planting-log-2026-v1.pdf
+wasRevisionOf: https://framework.regen.network/evidence/01KSR49200KQHDSS2KWCAS2TH3

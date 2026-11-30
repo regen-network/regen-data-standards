@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Soil sampling export, May 2026, described once and cited by IRI.
-id: regen:114D79ZTRqtAMYFcLy2hbE9BqTr5rx5g5JPtzLDcDKnfDnbLfcbu.csv
+# Soil sampling export, May 2026; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR4920067P4CRQBM5ATYHBW
+sourceFile: regen:114D79ZTRqtAMYFcLy2hbE9BqTr5rx5g5JPtzLDcDKnfDnbLfcbu.csv
 name: Soil sampling export, May 2026
 sourceType: DATASET
 mediaType: text/csv

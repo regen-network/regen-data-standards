@@ -1,14 +1,17 @@
 id: https://framework.regen.network/schema/Evidence
 name: Evidence
 description: >-
-  The evidence a Claim or Evaluation cites. An Evidence record describes one
-  exact version of a source once: where its bytes can be fetched, the hash
-  that lets a reader check them, and the usage terms that applied to that
-  version. A Claim cites it through an EvidenceCitation, which names the
-  record by IRI and can say where inside it the cited material is, using
-  Web Annotation selectors. Current
-  availability, access and the currently offered licence are not recorded
-  here: they change after the citation and are reported by the resolver.
+  The evidence a Claim or Evaluation cites. A cited file is identified by its
+  Ledger Raw IRI, computed from its bytes. An Evidence record describes one
+  such file: its title, where its bytes can be fetched, the hash that lets a
+  reader check them, and the usage terms that applied to it. A Claim cites
+  the file through an EvidenceCitation, which names the file's Raw IRI and
+  can say where inside it the cited material is, using Web Annotation
+  selectors. A record has an IRI of its own, and a correction of the
+  description is a new revision of the record, so the file's IRI, and every
+  Claim citing it, stays the same. Current availability, access and the
+  currently offered licence are not recorded here: they change after the
+  citation and are reported by the resolver.
 prefixes:
   linkml: https://w3id.org/linkml/
   rfs: https://framework.regen.network/schema/
@@ -34,15 +37,18 @@ classes:
     mixins:
       - ProvEntity
     description: >-
-      A source cited as evidence: a document, dataset, record or observation,
-      identified by the IRI of the exact version cited. The IRI identifies
-      the whole source, never a position inside it: positions are on the
-      citation, so the same source cited at several places stays one
-      resource with one hash. A record is its own document, which claims and
-      evaluations reference by IRI. Whether it actually supports a claim is
-      judged separately, by evaluations, and its current availability or
-      access is not recorded here.
+      The description of a file cited as evidence: a document, dataset,
+      record or observation. The file is the exact version cited, named by
+      sourceFile; the whole file, never a position inside it, since positions
+      are on the citation, so the same file cited at several places stays one
+      file with one hash. A record is its own document, with its own IRI. A
+      correction is a new record, a revision, that states wasRevisionOf the
+      record it corrects and names the same file; the earlier record stays
+      unchanged. Whether the file actually supports a claim is judged
+      separately, by evaluations, and its current availability or access is
+      not recorded here.
     slots:
+      - sourceFile
       - name
       - description
       - sourceType
@@ -53,6 +59,7 @@ classes:
       - licence
       - issued
       - wasGeneratedBy
+      - wasRevisionOf
     slot_usage:
       name:
         description: Title of the cited source.
@@ -68,15 +75,28 @@ classes:
           separately from the language of the claims that cite the source,
           which may be written in another language; it says nothing about how
           a claim's statement was derived from the source.
+      wasRevisionOf:
+        description: >-
+          The IRI of the earlier Evidence record this record corrects, for
+          example a typo in its name or a resolver that moved. Both records
+          describe the same file: the revision repeats its sourceFile,
+          mediaType, contentHash and wasGeneratedBy, which do not change
+          between revisions. A file with other bytes or another media type is
+          a different file, described by a new record that is not a revision.
+          Further corrections revise the latest revision, forming a chain, and
+          a reader uses the latest one. The earlier record stays unchanged.
+        range: Evidence
+        inlined: false
     attributes:
       id:
         identifier: true
         range: uriorcurie
         pattern: "^[^#]*$"
         description: >-
-          IRI or CURIE of the exact source version cited, without a fragment,
-          for example https://example.org/project-plan-v2.pdf. A position
-          inside the source, such as a page, is a selector on the citation.
+          IRI of this record, without a fragment. It identifies the
+          description, not the file, which is sourceFile; a correction is a
+          new record with its own IRI. The claims service mints it, for example
+          https://framework.regen.network/evidence/01JD6QX8N3K4V7W2Y9ZB5C1TFH.
 
   EvidenceCitation:
     class_uri: rfs:EvidenceCitation
@@ -84,12 +104,12 @@ classes:
       - oa:ResourceSelection
     description: >-
       One piece of evidence a claim cites: a local profile of a Web
-      Annotation resource selection, with exactly one source, the Evidence
-      record, and zero or more selectors that locate the cited material
-      inside it. Without a selector the whole source is cited. Several selectors are alternative ways to locate the same
+      Annotation resource selection, with exactly one source, the cited file,
+      and zero or more selectors that locate the cited material inside it.
+      Without a selector the whole file is cited. Several selectors are alternative ways to locate the same
       passage; distinct passages of one source are separate citations.
       Changing a selector changes the citation, and so the citing record's
-      content, but never the source's IRI or hash.
+      content, but never the file's IRI or hash.
     slots:
       - source
       - selector
@@ -166,25 +186,29 @@ slots:
     required: true
   mediaType:
     slot_uri: dcterms:format
-    description: Media type of the source, for example application/pdf.
+    description: >-
+      Media type of the file, for example application/pdf. It is part of the
+      file's Raw IRI, which takes its extension from it, so every revision of
+      a record repeats it.
     range: string
   contentHash:
     slot_uri: rfs:contentHash
     description: >-
-      Hash of the bytes of the cited source version. This is the hash of the
-      source, which a citation needs; it is not the hash of the Claim or
-      Evaluation that cites it, which is never part of its own content.
+      Hash of the bytes of the cited file. This is the hash of the file,
+      which a citation needs; it is not the hash of the Claim or Evaluation
+      that cites it, which is never part of its own content. Every revision
+      of a record repeats it.
     range: ContentDigest
     inlined: true
     required: true
   resolver:
     slot_uri: rfs:resolver
     description: >-
-      Where the bytes of the cited version can be fetched. The data can stay
+      Where the bytes of the cited file can be fetched. The data can stay
       where its owner keeps it; the Evidence record stores only the hash and
-      the resolver, and a citing Claim names the record by IRI. Moving the
-      data changes the resolver, not the record's IRI or any Claim citing
-      it. Unordered set.
+      the resolver, and a citing Claim names the file by its Raw IRI. When the
+      data moves, a revision of the record gives the new resolver; the file's
+      IRI, and every Claim citing it, stays the same. Unordered set.
     range: uri
     multivalued: true
     list_elements_ordered: false
@@ -213,15 +237,28 @@ slots:
       When the evidence was produced is the activity's period, not a field of
       Evidence, because PROV-O declares activities and entities disjoint.
       Evidence produced by the same activity names the same activity IRI.
+      Every revision of a record repeats it, since how the file was produced
+      does not change.
     range: Activity
     inlined: false
 
+  sourceFile:
+    slot_uri: rfs:sourceFile
+    description: >-
+      The file this record describes, as its Ledger Raw IRI, without a
+      fragment: the whole file, computed from its bytes (its contentHash) and
+      its media type. Every revision of a record names the same file.
+    range: uriorcurie
+    pattern: "^[^#]*$"
+    required: true
   source:
     slot_uri: oa:hasSource
     description: >-
-      The cited source: the IRI of an Evidence record.
-    range: Evidence
-    inlined: false
+      The cited file, as its Ledger Raw IRI, the sourceFile of the Evidence
+      records that describe it. A reader finds its title, resolver and
+      licence in the latest revision of those records. The value is a bare
+      IRI, since the file is not described in this schema.
+    range: uriorcurie
   selector:
     slot_uri: oa:hasSelector
     description: >-
