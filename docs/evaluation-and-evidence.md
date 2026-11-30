@@ -246,7 +246,7 @@ subject satisfies a requirement is a [`RequirementEvaluation`](#requirementevalu
 
 | Field | RDF term | Range | Card. | Meaning |
 |---|---|---|---|---|
-| `hasTarget` | `rfs:hasTarget` | IRI | 1..*, set | The files assessed, by their Raw IRI, as one body of evidence. The judgment is about their content, which a revision of their descriptions does not change. |
+| `hasTarget` | `rfs:hasTarget` | IRI without a fragment | 1..*, set | The files assessed, by their Raw IRI, as one body of evidence ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-fragment-in-target.yaml) with a page fragment). The judgment is about their content, which a revision of their descriptions does not change. |
 | `assessedAgainst` | `rfs:assessedAgainst` | IRI | 1 | The exact claim version the stance and sufficiency are relative to ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-without-assessed-against.yaml) without it). |
 | `hasResult` | `rfs:hasResult` | `EvidenceSupportResult` | 1 | `outcome`, the evidential stance: whether the evidence supports or challenges the claim, or has no bearing on it; and `evidenceSufficiency`: whether it is enough to establish that stance (sufficient challenging evidence contradicts the claim), absent with `NO_BEARING` ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-no-bearing-with-sufficiency.yaml), JSON Schema only). A challenge requires a `rationale`, so the claimant can answer it ([example](../schema/examples/evidence-support-evaluation.SCHEMA-INVALID-challenge-without-rationale.yaml), JSON Schema only). |
 
@@ -401,7 +401,7 @@ resource selection (`oa:ResourceSelection`), reusing the Web Annotation terms ra
 
 | Field | RDF term | Range | Card. | Meaning |
 |---|---|---|---|---|
-| `source` | `oa:hasSource` | Raw IRI of a file | 1 | The cited file, the `sourceFile` of the `Evidence` records that describe it ([example](../schema/examples/claim.SCHEMA-INVALID-citation-without-source.yaml) without it). |
+| `source` | `oa:hasSource` | Raw IRI of a file, without a fragment | 1 | The cited file, the `sourceFile` of the `Evidence` records that describe it ([example](../schema/examples/claim.SCHEMA-INVALID-citation-without-source.yaml) without it, [example](../schema/examples/claim.SCHEMA-INVALID-fragment-in-source.yaml) with a page fragment instead of a selector). |
 | `selector` | `oa:hasSelector` | `FragmentSelector` or `TextQuoteSelector` | 0..*, set | How to locate the cited segment. Several are alternative ways to locate the same segment. |
 
 | Selector | Fields | Use |

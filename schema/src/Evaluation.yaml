@@ -155,9 +155,10 @@ classes:
       hasTarget:
         description: >-
           The files assessed, as one body of evidence, each by its Ledger Raw
-          IRI, the sourceFile of the Evidence records that describe it. The
-          judgment is about the files' content, which a revision of their
-          descriptions does not change. Unordered set.
+          IRI, the sourceFile of the Evidence records that describe it,
+          without a fragment. The judgment is about the files' content, which
+          a revision of their descriptions does not change. Unordered set.
+        pattern: "^[^#]*$"
         required: true
         minimum_cardinality: 1
       assessedAgainst:

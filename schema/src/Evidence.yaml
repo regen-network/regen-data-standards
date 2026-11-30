@@ -255,10 +255,12 @@ slots:
     slot_uri: oa:hasSource
     description: >-
       The cited file, as its Ledger Raw IRI, the sourceFile of the Evidence
-      records that describe it. A reader finds its title, resolver and
-      licence in the latest revision of those records. The value is a bare
-      IRI, since the file is not described in this schema.
+      records that describe it, without a fragment: a position inside the
+      file is a selector. A reader finds its title, resolver and licence in
+      the latest revision of those records. The value is a bare IRI, since
+      the file is not described in this schema.
     range: uriorcurie
+    pattern: "^[^#]*$"
   selector:
     slot_uri: oa:hasSelector
     description: >-

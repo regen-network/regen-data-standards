@@ -53,9 +53,10 @@ ADR 0001 defines a Claim. These rules decide where one Claim ends and another be
 excluded ([claims#1](https://github.com/regen-network/claims/issues/1)). So changing any field, including
 `url`, `reliesOn` and which sources it cites as evidence, makes a new Claim version and leaves the earlier one
 unchanged. A correction names the earlier version with `wasRevisionOf`. Which version is current is
-decided outside the Claim. An `Evidence` record is its own document: a citation names it by its Raw
-IRI, derived from the cited bytes' digest and media type, so editing the record's description or moving the data
-(its `resolver`) does not change a Claim that cites it.
+decided outside the Claim. A citation names the cited file by its Raw IRI, derived from the file's digest and media type. The
+file's description is an `Evidence` record, its own document, which is corrected by a revision, so
+editing the description or moving the data (its `resolver`) does not change a Claim that cites the
+file.
 
 **Statement and structured fields.** A claim type may formalize the assertion, or add detail to it,
 in structured fields, such as an area and its unit. The statement and those fields are one assertion
@@ -67,9 +68,9 @@ new version (`wasRevisionOf`) before its evidence is evaluated.
 Every resource a claim points to is written as a node with its own IRI and an RDF type, never as a
 bare IRI, so the generated JSON Schema and SHACL can validate it as generated and claims can be
 queried by what they point to. There are three exceptions. `wasRevisionOf` and `reliesOn` name Claim
-or Evaluation versions (see [Shared vocabulary](#shared-vocabulary)). A citation's `source` names an
-`Evidence` record that is its own document, so a source cited by many claims is described once; the
-record's type is checked where the records are stored together (`sh:class rfs:Evidence`). Claim-type schemas define the kinds of subject they need as
+or Evaluation versions (see [Shared vocabulary](#shared-vocabulary)). A citation's `source` names a file
+by its Raw IRI, without a fragment; the file is described once, by `Evidence` records that are their
+own documents and name it in `sourceFile`. Claim-type schemas define the kinds of subject they need as
 subclasses of [`ClaimSubject`](../schema/src/ClaimSubject.yaml), for example `Plot is_a ClaimSubject`.
 Each [`Evidence`](../schema/src/Evidence.yaml) record carries the hash of the cited version, where to
 fetch it, its DCMI type, its licence reference and the activity that produced it, and a citation
