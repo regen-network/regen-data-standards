@@ -50,12 +50,6 @@ classes:
         prov:Person is a subclass of it, and this repository states no axiom
         about PROV's classes.
       - >-
-        Implementation: a slot that inlines agents states inlined: true on
-        the slot and on each kind in its any_of. Agent has an identifier
-        (rid), so LinkML 1.11.1's JSON Schema generator otherwise writes each
-        kind as a reference, a plain string, whatever the slot states, and
-        rejects every inlined agent.
-      - >-
         Implementation: Person, Organization and SoftwareAgent are PROV
         classes, so a record is typed prov:Person, prov:Organization or
         prov:SoftwareAgent, and only Community is an rfs: class. The class
