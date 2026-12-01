@@ -11,6 +11,10 @@
     "schema": "http://schema.org/",
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "@vocab": "https://framework.regen.network/schema/",
+    "acceptsEvidence": {
+      "@type": "@id",
+      "@id": "acceptsEvidence"
+    },
     "id": "@id",
     "addressesRequirement": {
       "@type": "@id",
@@ -59,6 +63,9 @@
       "@type": "@id",
       "@id": "assessedAgainst"
     },
+    "assessmentScope": {
+      "@id": "assessmentScope"
+    },
     "claimStatement": {
       "@id": "claimStatement"
     },
@@ -99,6 +106,9 @@
     "evaluationMethodDescription": {
       "@id": "evaluationMethodDescription"
     },
+    "evidenceAvailableQuery": {
+      "@id": "evidenceAvailableQuery"
+    },
     "evidenceSufficiency": {
       "@id": "evidenceSufficiency",
       "@type": "@vocab",
@@ -120,6 +130,10 @@
     "hasEvidenceCitation": {
       "@type": "@id",
       "@id": "hasEvidenceCitation"
+    },
+    "hasRequirement": {
+      "@type": "@id",
+      "@id": "hasRequirement"
     },
     "hasResult": {
       "@type": "@id",
@@ -156,8 +170,17 @@
     "mediaType": {
       "@id": "dcterms:format"
     },
+    "missingEvidenceExplanation": {
+      "@id": "missingEvidenceExplanation"
+    },
     "name": {
       "@id": "schema:name"
+    },
+    "needsHumanReviewExplanation": {
+      "@id": "needsHumanReviewExplanation"
+    },
+    "needsHumanReviewQuery": {
+      "@id": "needsHumanReviewQuery"
     },
     "outcome": {
       "@type": "@id",
@@ -173,6 +196,10 @@
     "numericValue": {
       "@type": "xsd:float",
       "@id": "qudt:value"
+    },
+    "queryLanguage": {
+      "@type": "@id",
+      "@id": "queryLanguage"
     },
     "rationale": {
       "@id": "rationale"
@@ -193,9 +220,26 @@
       "@type": "@id",
       "@id": "dcterms:replaces"
     },
+    "requirementCheck": {
+      "@type": "@id",
+      "@id": "requirementCheck"
+    },
+    "requirementSource": {
+      "@type": "@id",
+      "@id": "requirementSource"
+    },
+    "requirementStatement": {
+      "@id": "requirementStatement"
+    },
     "resolver": {
       "@type": "@id",
       "@id": "resolver"
+    },
+    "satisfiedExplanation": {
+      "@id": "satisfiedExplanation"
+    },
+    "satisfiedQuery": {
+      "@id": "satisfiedQuery"
     },
     "scope": {
       "@type": "@id",
@@ -256,6 +300,9 @@
     "type": {
       "@type": "@id",
       "@id": "rdf:type"
+    },
+    "unmetExplanation": {
+      "@id": "unmetExplanation"
     },
     "url": {
       "@type": "@id",
@@ -345,6 +392,9 @@
     "EvidenceCitation": {
       "@id": "EvidenceCitation"
     },
+    "EvidenceKind": {
+      "@id": "EvidenceKind"
+    },
     "EvidenceSupportEvaluation": {
       "@id": "EvidenceSupportEvaluation"
     },
@@ -383,6 +433,9 @@
         }
       }
     },
+    "GenericRequirement": {
+      "@id": "GenericRequirement"
+    },
     "Link": {
       "@id": "Link"
     },
@@ -404,6 +457,9 @@
     "QuantityValue": {
       "@id": "qudt:QuantityValue"
     },
+    "Requirement": {
+      "@id": "Requirement"
+    },
     "RequirementAssessmentResult": {
       "@id": "RequirementAssessmentResult",
       "@context": {
@@ -418,8 +474,17 @@
         }
       }
     },
+    "RequirementCheck": {
+      "@id": "RequirementCheck"
+    },
     "RequirementEvaluation": {
       "@id": "RequirementEvaluation"
+    },
+    "RequirementSet": {
+      "@id": "RequirementSet"
+    },
+    "Review": {
+      "@id": "Review"
     },
     "Scope": {
       "@id": "Scope"
