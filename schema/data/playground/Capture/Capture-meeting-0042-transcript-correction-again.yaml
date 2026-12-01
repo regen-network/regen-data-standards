@@ -1,8 +1,8 @@
 # A second correction of the same capture: it replaces the first correction,
 # not the original record. Replacement links, not timestamps, order corrections.
 # The agent is the version of the sensor that ran
-# (SoftwareAgent/SoftwareAgent-meeting-sensor-1.4.2.yaml), which names the
-# sensor across its versions with isVersionOf.
+# (described in AgentClaim/AgentClaim-meeting-sensor-1.4.2.yaml), which names
+# the sensor across its versions with isVersionOf.
 id: https://example.org/sensors/meeting-sensor/captures/0042-transcript-1-correction-2
 name: Capture of the transcript of meeting 0042
 replaces: https://example.org/sensors/meeting-sensor/captures/0042-transcript-1-correction

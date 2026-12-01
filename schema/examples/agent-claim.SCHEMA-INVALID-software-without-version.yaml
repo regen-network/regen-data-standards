@@ -1,0 +1,16 @@
+# expect: 'softwareVersion' is a required property
+# class: AgentClaim
+# shacl: not enforced
+# An AgentClaim that names the software its agent is a version of states which
+# version it is. This is a LinkML rule, which the generated JSON Schema
+# enforces and the generated SHACL does not express.
+name: Example Meeting Sensor 1.4.2
+claimStatement: >-
+  Example Meeting Sensor 1.4.2 is a version of Example Meeting Sensor.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAPWA187TKNVBQXCH6T
+assertedAt: "2026-04-01T09:00:00+00:00"
+hasSubject:
+  id: https://framework.regen.network/agent/01M728VMAMFNHKG12A8CNH9XW8
+  agentKind: SOFTWARE_AGENT
+isVersionOf: https://framework.regen.network/agent/01M728VMAYDB1VJ4EQSJ7AD4GJ

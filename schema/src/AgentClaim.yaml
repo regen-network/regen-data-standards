@@ -51,8 +51,9 @@ classes:
         Implementation: the generated JSON Schema and SHACL allow one
         claimant, and cannot compare two records. make check-claim-examples
         checks that every AgentClaim revision has the hasSubject of the
-        AgentClaim it revises, and that every agent a Claim example names in
-        assertedBy has an AgentClaim.
+        AgentClaim it revises, that every agent a Claim example names in
+        assertedBy has an AgentClaim, and that the agent an AgentClaim names
+        in isVersionOf has an AgentClaim with agentKind SOFTWARE_AGENT.
     slots:
       - description
       - image
@@ -90,7 +91,8 @@ classes:
         description: >-
           The software agent the described agent is a version of, named by
           its rid: the software across its versions, such as the sensor as a
-          whole. Only for a version of software.
+          whole, which has an AgentClaim of its own with agentKind
+          SOFTWARE_AGENT. Only for a version of software.
     rules:
       - description: >-
           A version of software names the software it is a version of.
@@ -120,11 +122,16 @@ classes:
   AgentSubject:
     is_a: ClaimSubject
     class_uri: rfs:AgentSubject
+    mixins:
+      - ProvAgent
     description: >-
       The agent an AgentClaim describes: its rid, as id, and its kind,
       nothing else. Its name and other description are the AgentClaim's
       content, so two AgentClaims about the same agent never merge their
-      descriptions on the agent's IRI.
+      descriptions on the agent's IRI. It is a PROV Agent, so the
+      published hierarchy states rfs:AgentSubject rdfs:subClassOf
+      prov:Agent, and a query for every prov:Agent finds each agent an
+      AgentClaim describes.
     attributes:
       agentKind:
         slot_uri: rfs:agentKind

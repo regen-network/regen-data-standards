@@ -80,7 +80,7 @@ classes:
       version. A capture fetches one record: a sensor that fetches several parts of a
       source, such as a meeting's transcript and its calendar entry, records
       one capture for each. The sensor that ran is named in wasAssociatedWith
-      by the SoftwareAgent record for its version.
+      by the rid of its version, which an AgentClaim describes.
     slots:
       - used
       - startedAtTime

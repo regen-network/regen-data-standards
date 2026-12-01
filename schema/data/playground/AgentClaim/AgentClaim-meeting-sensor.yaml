@@ -1,0 +1,18 @@
+# Synthetic example (minted agent rids): the sensor's operator describes the
+# meeting sensor across its versions. Each version that runs is its own agent,
+# with its own rid, and its AgentClaim names this agent with isVersionOf, as
+# AgentClaim-meeting-sensor-1.4.2.yaml does.
+name: Example Meeting Sensor
+description: >-
+  Fetches the transcript and the calendar entry of a meeting as Evidence
+  records.
+claimStatement: >-
+  Example Meeting Sensor is software that fetches the transcript and the
+  calendar entry of a meeting as Evidence records.
+inLanguage: en
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAPWA187TKNVBQXCH6T
+assertedAt: "2026-04-01T09:00:00+00:00"
+hasSubject:
+  id: https://framework.regen.network/agent/01M728VMAYDB1VJ4EQSJ7AD4GJ
+  agentKind: SOFTWARE_AGENT

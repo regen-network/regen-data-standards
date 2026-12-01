@@ -118,13 +118,13 @@ classes:
     class_uri: prov:SoftwareAgent
     description: >-
       Running software, such as a sensor that captures a source or a model
-      that evaluates a claim (PROV SoftwareAgent). A record describes either
-      the software across its versions or one version of it. A version
-      record states softwareVersion and names the software across its
-      versions with isVersionOf. An activity or an evaluation that names the
-      version record, as a Capture does with wasAssociatedWith, says exactly
-      what ran, and no record changes when the software is updated: each
-      version is a new record.
+      that evaluates a claim (PROV SoftwareAgent). An agent is either the
+      software across its versions or one version of it, each with its own
+      rid. A version states softwareVersion and names the software across
+      its versions with isVersionOf. An activity or an evaluation that names
+      the version by its rid, as a Capture does with wasAssociatedWith, says
+      exactly what ran, and no record changes when the software is updated:
+      each version is a new agent.
     slots:
       - softwareVersion
       - isVersionOf
@@ -200,17 +200,17 @@ slots:
     slot_uri: dcterms:isVersionOf
     description: >-
       The software agent this record is a version of, named by its rid:
-      the record for the software across its versions, such as the
-      sensor as a whole. Every version record of the same software names
-      the same record. Only on a version record.
+      the software across its versions, such as the sensor as a whole.
+      Every version of the same software names the same agent. Only on a
+      version.
     comments:
       - >-
-        Implementation: the generated SHACL checks the value with
-        sh:class prov:SoftwareAgent, so a version record conforms only
-        in a graph that also holds the record for its software, as the
-        graph store does.
-    range: SoftwareAgent
-    inlined: false
+        Implementation: the range is uriorcurie, as for the other slots
+        that name an agent by rid, so the generated validators do not
+        check that the agent named is software. make check-claim-examples
+        checks that an AgentClaim describes it with agentKind
+        SOFTWARE_AGENT.
+    range: uriorcurie
   type:
     slot_uri: rdf:type
     designates_type: true

@@ -460,10 +460,10 @@ rejected). `Activity` is abstract, with two kinds:
   `prov:endedAtTime`, in UTC with `+00:00`) rather than dates, so two captures of one record on the
   same day can be ordered. `endedAtTime` is the time of the fetch, including when that time is
   corrected; it is never the time a correction was submitted. Its agent (`wasAssociatedWith`) is
-  the version of the sensor that ran, named by its `rid`: a `SoftwareAgent` record for that version, with
-  `softwareVersion` (`schema:softwareVersion`) and, in `isVersionOf` (`dcterms:isVersionOf`), the
-  `rid` of the `SoftwareAgent` record for the sensor across its versions. A new version of the
-  sensor is a new record, so no record changes when it is updated.
+  the version of the sensor that ran, named by its `rid`. An `AgentClaim` describes that version as
+  a software agent, with `softwareVersion` (`schema:softwareVersion`) and, in `isVersionOf`
+  (`dcterms:isVersionOf`), the `rid` of the sensor across its versions, which has an `AgentClaim` of
+  its own. A new version of the sensor is a new agent, so no record changes when it is updated.
 
 For a captured copy, `wasGeneratedBy` names the capture, not the activity behind the content, such
 as the meeting; the activity's type says which.
@@ -762,10 +762,9 @@ the source.
   checked by both); that a citation does not inline the file's description (JSON Schema only: inlined,
   the description becomes statements about an IRI that no shape restricts); and what `conformsTo`
   names.
-- **A version record is checked with the record for its software.** `isVersionOf` names a
-  `SoftwareAgent` by its `rid`, and the generated SHACL checks it with `sh:class prov:SoftwareAgent`,
-  so a validator needs that record in the graph, as the graph store holds it. `check-claim-examples`
-  merges every document with the `SoftwareAgent` records for this reason.
+- **That `isVersionOf` names software is checked outside the validators.** `isVersionOf` names an
+  agent by its `rid`, like the other agent slots, so neither generated validator checks its kind.
+  `check-claim-examples` checks that an `AgentClaim` describes it with `agentKind` `SOFTWARE_AGENT`.
 - **Subject references are plain IRIs** (`appliesTo`, `project`, `cohort`, `site`), not typed nodes:
   a typed node of a `ClaimSubject` subclass would fail the generated `sh:class` check unless the
   validator is given the class hierarchy.
