@@ -184,6 +184,10 @@
       "@type": "@id",
       "@id": "oa:hasSource"
     },
+    "sourceFile": {
+      "@type": "@id",
+      "@id": "sourceFile"
+    },
     "sourceType": {
       "@id": "dcterms:type",
       "@type": "@vocab",
@@ -281,7 +285,13 @@
       "@id": "ContentDigest"
     },
     "Evidence": {
-      "@id": "Evidence"
+      "@id": "Evidence",
+      "@context": {
+        "wasRevisionOf": {
+          "@id": "prov:wasRevisionOf",
+          "@type": "@id"
+        }
+      }
     },
     "EvidenceCitation": {
       "@id": "EvidenceCitation"
