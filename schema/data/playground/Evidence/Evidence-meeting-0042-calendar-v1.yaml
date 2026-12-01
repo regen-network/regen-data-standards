@@ -1,7 +1,8 @@
 # Synthetic example (example.org identifiers): the calendar entry of meeting
 # 0042, fetched by its own capture. It lists who was invited, not who
 # attended.
-id: regen:113AFcsdwJ2v5nzdNnV3g9dqwgs4xiU1TFJLseqU17BniEGK4tEJ.json
+id: https://framework.regen.network/evidence/01KSR49200HFD5Z472NSFS7PT7
+sourceFile: regen:113AFcsdwJ2v5nzdNnV3g9dqwgs4xiU1TFJLseqU17BniEGK4tEJ.json
 name: Calendar entry of meeting 0042, as captured on 2 May 2026
 sourceType: DATASET
 mediaType: application/json

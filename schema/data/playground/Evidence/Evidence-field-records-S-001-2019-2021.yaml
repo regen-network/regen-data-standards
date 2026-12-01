@@ -1,6 +1,7 @@
 # Synthetic example (example.org identifiers): the Evidence record for
-# Field management records, site S-001, 2019 to 2021, described once and cited by IRI.
-id: regen:1131WnWNMmz2hpntyUvrMbs9ctwUrJ5e1Rr4jNzq46C7xQAV9PmF.csv
+# Field management records, site S-001, 2019 to 2021; claims cite the file by its Raw IRI (sourceFile).
+id: https://framework.regen.network/evidence/01KSR49200APEV9ZNRMMTVG6XX
+sourceFile: regen:1131WnWNMmz2hpntyUvrMbs9ctwUrJ5e1Rr4jNzq46C7xQAV9PmF.csv
 name: Field management records, site S-001, 2019 to 2021
 sourceType: DATASET
 mediaType: text/csv

@@ -45,7 +45,7 @@ ADR 0001 defines a Claim. These rules decide where one Claim ends and another be
 | `assertedAt` | `rfs:assertedAt` | `xsd:dateTime`, UTC, whole seconds, `+00:00` | 0..1 | When the claimants make the assertion. |
 | `assertedOn` | `rfs:assertedOn` | `xsd:date`, `YYYY-MM-DD`, no time zone | 0..1 | The date of the assertion, when the source gives only a date. A Claim states exactly one of `assertedAt` and `assertedOn`. |
 | `hasSubject` | `rfs:hasSubject` | `ClaimSubject` (inlined, with IRI) | 1 | The one focal resource the claim is about, as a node with only its IRI and type. Its name and description live on its own resource. |
-| `hasEvidenceCitation` | `rfs:hasEvidenceCitation` | `EvidenceCitation` (inlined) | 0..*, set | The evidence the claimant presents, as citations: each names one `Evidence` record by IRI (`source`, `oa:hasSource`) and optionally locates the material inside it with Web Annotation selectors. A citation without selectors cites the whole source. The records are their own documents, described once and never inlined. |
+| `hasEvidenceCitation` | `rfs:hasEvidenceCitation` | `EvidenceCitation` (inlined) | 0..*, set | The evidence the claimant presents, as citations: each names one file by its Raw IRI (`source`, `oa:hasSource`) and optionally locates the material inside it with Web Annotation selectors. A citation without selectors cites the whole file. The file's description is an `Evidence` record, its own document, described once and never inlined, which names the file in `sourceFile`; a corrected description is a revision of the record, so it changes no citing claim. |
 | `reliesOn` | `rfs:reliesOn` ⊑ `dcterms:references` | IRI | 0..*, set | Exact Claim or Evaluation versions this claim rests on, such as its premises. A Claim is never cited as evidence. |
 | `wasRevisionOf` | `prov:wasRevisionOf` | IRI | 0..1 | The exact earlier Claim version this one revises. |
 
@@ -53,9 +53,10 @@ ADR 0001 defines a Claim. These rules decide where one Claim ends and another be
 excluded ([claims#1](https://github.com/regen-network/claims/issues/1)). So changing any field, including
 `url`, `reliesOn` and which sources it cites as evidence, makes a new Claim version and leaves the earlier one
 unchanged. A correction names the earlier version with `wasRevisionOf`. Which version is current is
-decided outside the Claim. An `Evidence` record is its own document: a citation names it by its Raw
-IRI, derived from the cited bytes' digest and media type, so editing the record's description or moving the data
-(its `resolver`) does not change a Claim that cites it.
+decided outside the Claim. A citation names the cited file by its Raw IRI, derived from the file's digest and media type. The
+file's description is an `Evidence` record, its own document, which is corrected by a revision, so
+editing the description or moving the data (its `resolver`) does not change a Claim that cites the
+file.
 
 **Statement and structured fields.** A claim type may formalize the assertion, or add detail to it,
 in structured fields, such as an area and its unit. The statement and those fields are one assertion
@@ -67,9 +68,9 @@ new version (`wasRevisionOf`) before its evidence is evaluated.
 Every resource a claim points to is written as a node with its own IRI and an RDF type, never as a
 bare IRI, so the generated JSON Schema and SHACL can validate it as generated and claims can be
 queried by what they point to. There are three exceptions. `wasRevisionOf` and `reliesOn` name Claim
-or Evaluation versions (see [Shared vocabulary](#shared-vocabulary)). A citation's `source` names an
-`Evidence` record that is its own document, so a source cited by many claims is described once; the
-record's type is checked where the records are stored together (`sh:class rfs:Evidence`). Claim-type schemas define the kinds of subject they need as
+or Evaluation versions (see [Shared vocabulary](#shared-vocabulary)). A citation's `source` names a file
+by its Raw IRI, without a fragment; the file is described once, by `Evidence` records that are their
+own documents and name it in `sourceFile`. Claim-type schemas define the kinds of subject they need as
 subclasses of [`ClaimSubject`](../schema/src/ClaimSubject.yaml), for example `Plot is_a ClaimSubject`.
 Each [`Evidence`](../schema/src/Evidence.yaml) record carries the hash of the cited version, where to
 fetch it, its DCMI type, its licence reference and the activity that produced it, and a citation
@@ -112,7 +113,7 @@ ADR 0001 decides the PROV-O alignment. In the schema it is implemented as follow
   The mixins add no slots and do not change instance data. `Person`, `Organization` and
   `SoftwareAgent` are typed with PROV's own classes, which PROV-O already places under `prov:Agent`.
 - `Evidence.wasGeneratedBy` (`prov:wasGeneratedBy`) names, by IRI, the [`Activity`](../schema/src/Activity.yaml)
-  record that produced a cited source, so the Evidence is a `prov:Entity` and the activity a `prov:Activity`
+  record that produced a cited file, so the Evidence is a `prov:Entity` and the activity a `prov:Activity`
   (#73). When a source was produced is the activity's period, not a field of the Evidence, because
   PROV-O declares activities and entities disjoint.
 - Specialized relations declare `is_a` on the PROV or Dublin Core slot they narrow, for example
@@ -261,8 +262,11 @@ SELECT ?claim WHERE { ?claim a/rdfs:subClassOf* rfs:Claim }
 # Every resource a record references, including reliesOn
 SELECT ?record ?resource WHERE { ?record ?p ?resource . ?p rdfs:subPropertyOf* dcterms:references }
 
-# Every Evidence record a Claim cites
-SELECT ?claim ?evidence WHERE { ?claim rfs:hasEvidenceCitation/oa:hasSource ?evidence }
+# Every file a Claim cites, with the Evidence records that describe it
+SELECT ?claim ?file ?evidence WHERE {
+  ?claim rfs:hasEvidenceCitation/oa:hasSource ?file .
+  OPTIONAL { ?evidence rfs:sourceFile ?file }
+}
 ```
 
 A consumer that loads claims into another store loads `hierarchy.ttl` with them, or uses an RDFS
@@ -290,7 +294,7 @@ Prior definitions: [Claim.yaml at `0a4ba12a`][OLD].
 | `hasClaimant` | Renamed, changed | Now `assertedBy` (`rfs:assertedBy`), which pairs with `assertedAt` and reads correctly for every Claim subclass, including an evaluation's issuer. It is a set (1..*) and a subproperty of `prov:wasAttributedTo`. A single claimant is a one-element list. |
 | `hasSubject` | Retained, changed | Range changed from inline `Entity` to an inline `ClaimSubject` node with only its IRI and type. A name in each Claim would let claims give one subject different names, merged on its IRI. |
 | `claimStartDate`, `claimEndDate` | Moved | Off the base, to the domain activity that specialized claim schemas describe. |
-| — | Added | `assertedAt` or `assertedOn` (exactly one), `reliesOn` for premises, and evidence over a new [`Evidence`](../schema/src/Evidence.yaml) skeleton (IRI, title, description): `hasEvidence` on #85, replaced on #90 by `hasEvidenceCitation`, citations naming `Evidence` records by IRI. |
+| — | Added | `assertedAt` or `assertedOn` (exactly one), `reliesOn` for premises, and evidence over a new [`Evidence`](../schema/src/Evidence.yaml) skeleton (IRI, title, description): `hasEvidence` on #85, replaced on #90 by `hasEvidenceCitation`, citations naming `Evidence` records by IRI, and with `Evidence` revisions (#73) the cited file by its Raw IRI. |
 | `supersedes` | Replaced | By `wasRevisionOf` (`prov:wasRevisionOf`). It must name an exact version, not a logical identifier. |
 | `hasOperator` | Moved | Off the base, onto the domain activity in claim-type schemas via `wasAssociatedWith`. |
 | `hasPrimaryImpact`, `hasCoBenefits` | Removed | They describe the project or the credit class, which `ProjectInfo` and `CreditClassInfo` already do, not what a claim asserts. `Impact` and `SDG` remain available as shared modules. |

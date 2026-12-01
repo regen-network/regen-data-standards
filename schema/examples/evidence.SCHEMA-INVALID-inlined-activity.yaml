@@ -3,7 +3,8 @@
 # wasGeneratedBy is the IRI of an Activity record. The activity is its own
 # record, described once for every piece of evidence it generated; inlining it
 # would describe it again in each.
-id: regen:1131WnWNMmz2hpntyUvrMbs9ctwUrJ5e1Rr4jNzq46C7xQAV9PmF.csv
+id: https://framework.regen.network/evidence/01KSR49200APEV9ZNRMMTVG6XX
+sourceFile: regen:1131WnWNMmz2hpntyUvrMbs9ctwUrJ5e1Rr4jNzq46C7xQAV9PmF.csv
 name: Field management records, site S-001, 2019 to 2021
 sourceType: DATASET
 contentHash:
