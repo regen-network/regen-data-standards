@@ -1,0 +1,18 @@
+# expect: is not of type 'string'
+# class: Evidence
+# wasGeneratedBy is the IRI of an Activity record. The activity is its own
+# record, described once for every piece of evidence it generated; inlining it
+# would describe it again in each.
+id: https://framework.regen.network/evidence/01KSR49200APEV9ZNRMMTVG6XX
+sourceFile: regen:1131WnWNMmz2hpntyUvrMbs9ctwUrJ5e1Rr4jNzq46C7xQAV9PmF.csv
+name: Field management records, site S-001, 2019 to 2021
+sourceType: DATASET
+contentHash:
+  algorithm: SHA_256
+  digestValue: 9cc1a28c53fb99bfab83d8874bd3e2a80bb21381d0b3cd7a412738739a011a5c
+resolver:
+  - https://example.org/c06/exports/field-records-S-001-2019-2021.csv
+wasGeneratedBy:
+  name: Field operations on site S-001, 2019 to 2021
+  startDate: "2019-01-01"
+  endDate: "2021-12-31"

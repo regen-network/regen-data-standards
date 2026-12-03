@@ -1,0 +1,376 @@
+id: https://framework.regen.network/schema/Evidence
+name: Evidence
+description: >-
+  The evidence a Claim or Evaluation cites. A cited file is identified by its
+  Ledger Raw IRI, computed from its bytes. An Evidence record describes one
+  such file: its title, where its bytes can be fetched, the hash that lets a
+  reader check them, and the usage terms that applied to it. A Claim cites
+  the file through an EvidenceCitation, which names the file's Raw IRI and
+  can say where inside it the cited material is, using Web Annotation
+  selectors. A record has an IRI of its own, and a correction of the
+  description is a new revision of the record, so the file's IRI, and every
+  Claim citing it, stays the same. Current availability, access and the
+  currently offered licence are not recorded here: they change after the
+  citation and are reported by the resolver.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rfs: https://framework.regen.network/schema/
+  schema: http://schema.org/
+  dcterms: http://purl.org/dc/terms/
+  dcmitype: http://purl.org/dc/dcmitype/
+  prov: http://www.w3.org/ns/prov#
+  oa: http://www.w3.org/ns/oa#
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+
+imports:
+  - linkml:types
+  - core
+  - Activity
+  - ProvAlignment
+
+default_prefix: rfs
+default_range: string
+
+classes:
+  Evidence:
+    class_uri: rfs:Evidence
+    mixins:
+      - ProvEntity
+    description: >-
+      The description of a file cited as evidence: a document, dataset,
+      record or observation. The file is the exact version cited, named by
+      sourceFile; the whole file, never a position inside it, since positions
+      are on the citation, so the same file cited at several places stays one
+      file with one hash. A record is its own document, with its own IRI. A
+      correction is a new record, a revision, that states wasRevisionOf the
+      record it corrects and names the same file; the earlier record stays
+      unchanged. Whether the file actually supports a claim is judged
+      separately, by evaluations, and its current availability or access is
+      not recorded here.
+    slots:
+      - sourceFile
+      - name
+      - description
+      - sourceType
+      - mediaType
+      - inLanguage
+      - contentHash
+      - resolver
+      - licence
+      - issued
+      - wasGeneratedBy
+      - wasRevisionOf
+    slot_usage:
+      name:
+        description: Title of the cited source.
+      description:
+        description: >-
+          What the source is. The record is shared by every claim that cites
+          the source, so it describes the source itself, not one citer's use
+          of it; where a claim relies on it goes on the citation.
+      inLanguage:
+        description: >-
+          Language of the source's text, as a BCP 47 tag with a 2- or 3-letter
+          ISO 639 primary language subtag, such as cs. It is recorded
+          separately from the language of the claims that cite the source,
+          which may be written in another language; it says nothing about how
+          a claim's statement was derived from the source.
+      wasRevisionOf:
+        description: >-
+          The IRI of the earlier Evidence record this record corrects, for
+          example a typo in its name or a resolver that moved. Both records
+          describe the same file: the revision repeats its sourceFile,
+          mediaType, contentHash and wasGeneratedBy, which do not change
+          between revisions. A file with other bytes or another media type is
+          a different file, described by a new record that is not a revision.
+          Further corrections revise the latest revision, forming a chain, and
+          a reader uses the latest one. The earlier record stays unchanged.
+        range: Evidence
+        inlined: false
+    attributes:
+      id:
+        identifier: true
+        range: uriorcurie
+        pattern: "^[^#]*$"
+        description: >-
+          IRI of this record, without a fragment. It identifies the
+          description, not the file, which is sourceFile; a correction is a
+          new record with its own IRI. The claims service mints it, for example
+          https://framework.regen.network/evidence/01JD6QX8N3K4V7W2Y9ZB5C1TFH.
+
+  EvidenceCitation:
+    class_uri: rfs:EvidenceCitation
+    broad_mappings:
+      - oa:ResourceSelection
+    description: >-
+      One piece of evidence a claim cites: a local profile of a Web
+      Annotation resource selection, with exactly one source, the cited file,
+      and zero or more selectors that locate the cited material inside it.
+      Without a selector the whole file is cited. Several selectors are alternative ways to locate the same
+      passage; distinct passages of one source are separate citations.
+      Changing a selector changes the citation, and so the citing record's
+      content, but never the file's IRI or hash.
+    slots:
+      - source
+      - selector
+    slot_usage:
+      source:
+        required: true
+
+  Selector:
+    class_uri: oa:Selector
+    abstract: true
+    description: >-
+      Web Annotation selector: how to locate a segment of the source. Its
+      kind is stated with selectorType.
+    slots:
+      - selectorType
+      - refinedBy
+
+  FragmentSelector:
+    is_a: Selector
+    class_uri: oa:FragmentSelector
+    description: >-
+      Locates a segment with a fragment identifier, such as page=16, in the
+      syntax conformsTo names, for example RFC 3778 for PDF pages.
+    slots:
+      - value
+      - conformsTo
+    slot_usage:
+      value:
+        required: true
+
+  TextQuoteSelector:
+    is_a: Selector
+    class_uri: oa:TextQuoteSelector
+    description: >-
+      Locates a passage by quoting it exactly, with the text just before and
+      after it to tell repeated passages apart. Used only when the quotation
+      itself locates the passage; a display excerpt, translation or
+      paraphrase is not a selector.
+    slots:
+      - exact
+      - prefix
+      - suffix
+    slot_usage:
+      exact:
+        required: true
+
+  ContentDigest:
+    class_uri: rfs:ContentDigest
+    description: >-
+      A cryptographic hash of the bytes of the cited source version: the whole
+      file, not a passage a citation selects. A reader recomputes it over
+      the bytes the resolver returns to check that they are the bytes cited.
+    attributes:
+      algorithm:
+        slot_uri: rfs:algorithm
+        range: DigestAlgorithm
+        required: true
+      digestValue:
+        slot_uri: rfs:digestValue
+        description: Lowercase hexadecimal digest.
+        range: string
+        pattern: "^[0-9a-f]{64}$"
+        required: true
+
+slots:
+  sourceType:
+    slot_uri: dcterms:type
+    description: >-
+      Genre of the cited source, from the DCMI Type Vocabulary, which the
+      dcterms:type definition recommends. Finer kinds of evidence that a
+      program accepts, such as a lease agreement, belong to that program's
+      requirements, not to Evidence.
+    range: DCMIType
+    required: true
+  mediaType:
+    slot_uri: dcterms:format
+    description: >-
+      Media type of the file, for example application/pdf. It is part of the
+      file's Raw IRI, which takes its extension from it, so every revision of
+      a record repeats it.
+    range: string
+  contentHash:
+    slot_uri: rfs:contentHash
+    description: >-
+      Hash of the bytes of the cited file. This is the hash of the file,
+      which a citation needs; it is not the hash of the Claim or Evaluation
+      that cites it, which is never part of its own content. Every revision
+      of a record repeats it.
+    range: ContentDigest
+    inlined: true
+    required: true
+  resolver:
+    slot_uri: rfs:resolver
+    description: >-
+      Where the bytes of the cited file can be fetched. The data can stay
+      where its owner keeps it; the Evidence record stores only the hash and
+      the resolver, and a citing Claim names the file by its Raw IRI. When the
+      data moves, a revision of the record gives the new resolver; the file's
+      IRI, and every Claim citing it, stays the same. Unordered set.
+    range: uri
+    multivalued: true
+    list_elements_ordered: false
+    required: true
+    minimum_cardinality: 1
+  licence:
+    slot_uri: dcterms:license
+    description: >-
+      IRI of the licence document or versioned licence terms in effect for
+      this version of the source. When absent, the terms must be read as
+      "unspecified — all rights reserved" (rfs:UnspecifiedAllRightsReserved),
+      never as unrestricted.
+    range: uri
+  issued:
+    slot_uri: dcterms:issued
+    description: Date of the cited version of the source.
+    range: date
+  wasGeneratedBy:
+    slot_uri: prov:wasGeneratedBy
+    description: >-
+      The IRI of the activity that produced the cited version, an Activity
+      record of its own: either the activity behind the content, such as the
+      soil sampling behind a results file or the field operations a farm
+      management record documents (a GenericActivity), or, for a captured
+      copy of a source, the Capture that fetched it. Its type says which.
+      When the evidence was produced is the activity's period, not a field of
+      Evidence, because PROV-O declares activities and entities disjoint.
+      Evidence produced by the same activity names the same activity IRI.
+      Every revision of a record repeats it, since how the file was produced
+      does not change.
+    range: Activity
+    inlined: false
+
+  sourceFile:
+    slot_uri: rfs:sourceFile
+    description: >-
+      The file this record describes, as its Ledger Raw IRI, without a
+      fragment: the whole file, computed from its bytes (its contentHash) and
+      its media type. Every revision of a record names the same file.
+    range: uriorcurie
+    pattern: "^[^#]*$"
+    required: true
+  source:
+    slot_uri: oa:hasSource
+    description: >-
+      The cited file, as its Ledger Raw IRI, the sourceFile of the Evidence
+      records that describe it, without a fragment: a position inside the
+      file is a selector. A reader finds its title, resolver and licence in
+      the latest revision of those records. The value is a bare IRI, since
+      the file is not described in this schema.
+    range: uriorcurie
+    pattern: "^[^#]*$"
+  selector:
+    slot_uri: oa:hasSelector
+    description: >-
+      How to locate the cited segment of the source. Several selectors are
+      alternatives that locate the same segment. Unordered set.
+    range: Selector
+    any_of:
+      - range: FragmentSelector
+      - range: TextQuoteSelector
+    inlined: true
+    inlined_as_list: true
+    multivalued: true
+    list_elements_ordered: false
+  selectorType:
+    slot_uri: rdf:type
+    designates_type: true
+    description: >-
+      The kind of selector, as a CURIE: oa:FragmentSelector or
+      oa:TextQuoteSelector.
+    range: uriorcurie
+    required: true
+  refinedBy:
+    slot_uri: oa:refinedBy
+    description: >-
+      A selector applied to the segment this one selects, for example a
+      quotation within a page. Several are alternatives with the same result.
+      Unordered set.
+    range: Selector
+    any_of:
+      - range: FragmentSelector
+      - range: TextQuoteSelector
+    inlined: true
+    inlined_as_list: true
+    multivalued: true
+    list_elements_ordered: false
+  value:
+    slot_uri: rdf:value
+    description: The fragment identifier, without the leading "#", such as page=16.
+    range: string
+  conformsTo:
+    slot_uri: dcterms:conformsTo
+    description: >-
+      The specification of the fragment syntax, for example
+      http://tools.ietf.org/rfc/rfc3778 for PDF or
+      http://www.w3.org/TR/media-frags/ for audio and video.
+    range: uri
+  exact:
+    slot_uri: oa:exact
+    description: The exact text of the passage.
+    range: string
+  prefix:
+    slot_uri: oa:prefix
+    description: Text immediately before the passage.
+    range: string
+  suffix:
+    slot_uri: oa:suffix
+    description: Text immediately after the passage.
+    range: string
+
+enums:
+  DCMIType:
+    description: The DCMI Type Vocabulary.
+    permissible_values:
+      COLLECTION:
+        meaning: http://purl.org/dc/dcmitype/Collection
+      DATASET:
+        meaning: http://purl.org/dc/dcmitype/Dataset
+      EVENT:
+        meaning: http://purl.org/dc/dcmitype/Event
+      IMAGE:
+        meaning: http://purl.org/dc/dcmitype/Image
+      INTERACTIVE_RESOURCE:
+        meaning: http://purl.org/dc/dcmitype/InteractiveResource
+      MOVING_IMAGE:
+        meaning: http://purl.org/dc/dcmitype/MovingImage
+      PHYSICAL_OBJECT:
+        meaning: http://purl.org/dc/dcmitype/PhysicalObject
+      SERVICE:
+        meaning: http://purl.org/dc/dcmitype/Service
+      SOFTWARE:
+        meaning: http://purl.org/dc/dcmitype/Software
+      SOUND:
+        meaning: http://purl.org/dc/dcmitype/Sound
+      STILL_IMAGE:
+        meaning: http://purl.org/dc/dcmitype/StillImage
+      TEXT:
+        meaning: http://purl.org/dc/dcmitype/Text
+  DigestAlgorithm:
+    permissible_values:
+      SHA_256:
+        meaning: rfs:SHA256
+        description: SHA-256.
+      BLAKE2B_256:
+        meaning: rfs:BLAKE2b256
+        description: BLAKE2b with a 256-bit digest.
+  EvidenceCheckOutcome:
+    description: >-
+      Outcomes a resolver reports when a consumer fetches cited evidence. They
+      are reported at a point in time and are never stored in Claim or
+      Evaluation content.
+    permissible_values:
+      EVIDENCE_INTACT:
+        meaning: rfs:EvidenceIntact
+        description: The fetched bytes match the cited contentHash.
+      EVIDENCE_ALTERED:
+        meaning: rfs:EvidenceAltered
+        description: The fetched bytes do not match; the report names both hashes.
+      UNREACHABLE:
+        meaning: rfs:EvidenceUnreachable
+        description: The resolver did not answer. The citing claim still resolves.
+      ACCESS_RESTRICTED:
+        meaning: rfs:EvidenceAccessRestricted
+        description: The resolver refused access. Never reported as missing.

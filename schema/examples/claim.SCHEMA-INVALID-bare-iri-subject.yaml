@@ -1,0 +1,9 @@
+# expect: 'https://example.org/plot/A' is not valid under any of the given schemas
+# The subject is a typed ClaimSubject node with its own IRI, not a bare IRI,
+# so subjects can be typed, queried and validated.
+name: Hedgerow planting on plot A, spring 2026
+claimStatement: Hedgerow Cooperative planted 400 m of mixed native hedgerow on plot A.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMANPST7G25R4K9XP1MK
+assertedAt: "2026-05-02T07:30:00+00:00"
+hasSubject: https://example.org/plot/A

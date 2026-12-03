@@ -1,0 +1,16 @@
+# expect: does not match '^[^#]*$'
+# A citation's source names the whole file by its Raw IRI. A position inside
+# the file, such as a page, is a selector on the citation; with a fragment, the
+# source would name no file that an Evidence record describes.
+name: Hedgerow planting on plot A, spring 2026
+claimStatement: >-
+  Hedgerow Cooperative planted 400 m of mixed native hedgerow along the northern
+  boundary of plot A between 1 March and 15 April 2026.
+inLanguage: en
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMANPST7G25R4K9XP1MK
+assertedAt: "2026-05-02T07:30:00+00:00"
+hasSubject:
+  id: https://example.org/plot/A
+hasEvidenceCitation:
+  - source: regen:1132H6LB5eo2x9ivXEryW2DBpgZ6qqZCtRmSC9PwvJREKbhdhXKG.pdf#page=2

@@ -17,7 +17,7 @@ hasPrimaryImpact:
     - SDG_15
 projectSize:
   numericValue: 500
-  unit: unit:HA
+  hasUnit: unit:HA
 environmentType:
   - MARINE
   - WETLAND
@@ -49,16 +49,8 @@ hasCoBenefits:
     supportsSDG:
       - SDG_14
       - SDG_15
-hasProjectDeveloper:
-  name: SeaTrees
-  description: SeaTrees is a program of Sustainable Surf that works to restore and protect coastal ecosystems
-  url: https://seatrees.org/
-  type: ORGANIZATION
-hasProjectPartner:
-  name: COBEC (Community Based Environmental Conservation)
-  description: Local community organization implementing mangrove restoration in coastal Kenya
-  url: https://cobec.or.ke/
-  type: ORGANIZATION
+hasProjectDeveloper: https://framework.regen.network/agent/01M728VMAVVFRNM4QPWCPW44Q9  # SeaTrees
+hasProjectPartner: https://framework.regen.network/agent/01M728VMAW5BPBPFCWJKYN4TJ6  # COBEC (Community Based Environmental Conservation)
 creditClassVersion: V1.0
 marketType:
   - VOLUNTARY_MARKET

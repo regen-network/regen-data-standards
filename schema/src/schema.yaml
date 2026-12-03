@@ -4,9 +4,11 @@ prefixes:
   linkml: https://w3id.org/linkml/
   rfs: https://framework.regen.network/schema/
   rft: https://framework.regen.network/taxonomy/
+  rfa: https://framework.regen.network/agent/
   schema: http://schema.org/
   qudt: http://qudt.org/schema/qudt/
   unit: http://qudt.org/vocab/unit/
+  dcmitype: http://purl.org/dc/dcmitype/
 imports:
   - linkml:types
   - core
@@ -21,7 +23,16 @@ imports:
   - Registry
   - CreditClassInfo
   - Claim
-  - Attestation
+  - AgentClaim
+  - ClaimSubject
+  - Evidence
+  - Activity
+  - ClaimVocabulary
+  - ProvAlignment
+  - Evaluation
+  - Requirement
+  - RegistryReviewEvaluation
+  - C06Claim
   - BT01ProjectInfo
   - C01ProjectInfo
   - C02ProjectInfo

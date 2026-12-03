@@ -1,4 +1,4 @@
-id: ProjectInfo
+id: https://framework.regen.network/schema/ProjectInfo
 name: ProjectInfo
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -16,7 +16,7 @@ imports:
   - Methodology
   - taxonomy
   - Impact
-  - Entity
+  - Agent
 
 default_prefix: rfs
 default_range: string
@@ -93,20 +93,34 @@ classes:
         inlined: true
         inlined_as_list: true
       hasProjectDeveloper:
-        range: Entity
-        description: The organization responsible for owning the project.
+        range: uriorcurie
+        description: >-
+          The person, organization or community responsible for developing
+          the project, named by its rid. Its description is asserted in
+          AgentClaims.
       hasProjectMonitor:
-        range: Entity
-        description: The organization responsible for monitoring the project.
+        range: uriorcurie
+        description: >-
+          The person, organization or community responsible for monitoring
+          the project, named by its rid. Its description is asserted in
+          AgentClaims.
       hasProjectOperator:
-        range: Entity
-        description: The organization responsible for operating the project.
+        range: uriorcurie
+        description: >-
+          The person, organization or community responsible for operating
+          the project, named by its rid. Its description is asserted in
+          AgentClaims.
       hasProjectOwner:
-        range: Entity
-        description: The organization that owns the project.
+        range: uriorcurie
+        description: >-
+          The person, organization or community that owns the project, named
+          by its rid. Its description is asserted in AgentClaims.
       hasProjectPartner:
-        range: Entity
-        description: The organization that is a partner for the project.
+        range: uriorcurie
+        description: >-
+          The person, organization or community that is a partner for the
+          project, named by its rid. Its description is asserted in
+          AgentClaims.
       usesMethodology:
         range: Methodology
         description: The methodology that the project uses.
@@ -125,8 +139,11 @@ classes:
         required: true
     attributes:
       hasProjectVerifier:
-        range: Entity
-        description: The organization responsible for owning the project.
+        range: uriorcurie
+        description: >-
+          The person, organization or community responsible for verifying
+          the project, named by its rid. Its description is asserted in
+          AgentClaims.
       creditClassVersion:
         range: string
         description: The version of the credit class used for the project.
@@ -134,18 +151,6 @@ classes:
         range: MarketTypeTypes
         description: The type of market for the associated credits.
         multivalued: true
-  QuantityValue:
-    class_uri: qudt:QuantityValue
-    description: A value that represents a quantity, with a numeric value and a unit.
-    attributes:
-      numericValue:
-        slot_uri: qudt:numericValue
-        range: float
-        description: The numeric value of the quantity.
-      unit:
-        slot_uri: qudt:unit
-        range: string
-        description: The unit of measurement for the quantity.
   ReferenceId:
     attributes:
       identifier:
@@ -155,8 +160,6 @@ classes:
       referenceType:
         range: string
         description: An optional label that describes the identifier.
-  Any:
-    class_uri: linkml:Any
 
 slots:
   projectStartDate:

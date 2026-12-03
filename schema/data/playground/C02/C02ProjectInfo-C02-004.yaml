@@ -27,7 +27,7 @@ hasReferenceId:
     referenceType: CFC Project ID
 projectSize:
   numericValue: 6.13
-  unit: unit:HA
+  hasUnit: unit:HA
 environmentType:
   - URBAN_TREES
 activity:
@@ -48,15 +48,8 @@ hasCoBenefits:
     hasImpactType: IMPROVED_BIODIVERSITY
     supportsSDG:
       - SDG_15
-hasProjectDeveloper:
-  name: City of Issaquah
-  description: Municipality in King County, Washington
-  url: https://www.issaquahwa.gov/
-  image: https://regen-registry.s3.amazonaws.com/ecosystem-team-uploads/C02-004-profile-image.png
-  type: ORGANIZATION
-hasProjectVerifier:
-  name: Ecofor LLC
-  type: ORGANIZATION
+hasProjectDeveloper: https://framework.regen.network/agent/01M728VMA1AKF9Z78A1CK7A5WK  # City of Issaquah
+hasProjectVerifier: https://framework.regen.network/agent/01M728VM9YRHW4DCJTBK78ASCD  # Ecofor LLC
 creditClassVersion: V1.0
 marketType:
   - VOLUNTARY_MARKET

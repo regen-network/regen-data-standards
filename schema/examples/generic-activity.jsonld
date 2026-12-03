@@ -1,0 +1,148 @@
+{
+  "@context": {
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "linkml": "https://w3id.org/linkml/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rfs": "https://framework.regen.network/schema/",
+    "schema": "http://schema.org/",
+    "@vocab": "https://framework.regen.network/schema/",
+    "id": "@id",
+    "rid": "@id",
+    "description": {
+      "@id": "schema:description"
+    },
+    "did": {
+      "@type": "@id",
+      "@id": "did"
+    },
+    "endDate": {
+      "@type": "xsd:date",
+      "@id": "schema:endDate"
+    },
+    "endedAtTime": {
+      "@type": "xsd:dateTime",
+      "@id": "prov:endedAtTime"
+    },
+    "identifier": {
+      "@id": "schema:identifier"
+    },
+    "image": {
+      "@id": "schema:image"
+    },
+    "inLanguage": {
+      "@id": "schema:inLanguage"
+    },
+    "isVersionOf": {
+      "@type": "@id",
+      "@id": "dcterms:isVersionOf"
+    },
+    "name": {
+      "@id": "schema:name"
+    },
+    "hasUnit": {
+      "@type": "@id",
+      "@id": "qudt:hasUnit"
+    },
+    "numericValue": {
+      "@type": "xsd:float",
+      "@id": "qudt:value"
+    },
+    "replaces": {
+      "@type": "@id",
+      "@id": "dcterms:replaces"
+    },
+    "softwareVersion": {
+      "@id": "schema:softwareVersion"
+    },
+    "startDate": {
+      "@type": "xsd:date",
+      "@id": "schema:startDate"
+    },
+    "startedAtTime": {
+      "@type": "xsd:dateTime",
+      "@id": "prov:startedAtTime"
+    },
+    "type": {
+      "@type": "@id",
+      "@id": "rdf:type"
+    },
+    "url": {
+      "@type": "@id",
+      "@id": "schema:url"
+    },
+    "used": {
+      "@type": "@id",
+      "@id": "prov:used"
+    },
+    "version": {
+      "@id": "schema:version"
+    },
+    "walletAddress": {
+      "@id": "walletAddress"
+    },
+    "wasAssociatedWith": {
+      "@type": "@id",
+      "@id": "prov:wasAssociatedWith"
+    },
+    "wasRevisionOf": {
+      "@type": "@id",
+      "@id": "prov:wasRevisionOf"
+    },
+    "Activity": {
+      "@id": "Activity"
+    },
+    "Agent": {
+      "@id": "Agent"
+    },
+    "Any": {
+      "@id": "linkml:Any"
+    },
+    "Capture": {
+      "@id": "Capture"
+    },
+    "Community": {
+      "@id": "Community"
+    },
+    "GenericActivity": {
+      "@id": "GenericActivity"
+    },
+    "Link": {
+      "@id": "Link"
+    },
+    "Organization": {
+      "@id": "prov:Organization"
+    },
+    "Person": {
+      "@id": "prov:Person"
+    },
+    "ProvActivity": {
+      "@id": "prov:Activity"
+    },
+    "ProvAgent": {
+      "@id": "prov:Agent"
+    },
+    "ProvEntity": {
+      "@id": "prov:Entity"
+    },
+    "QuantityValue": {
+      "@id": "qudt:QuantityValue"
+    },
+    "SoftwareAgent": {
+      "@id": "prov:SoftwareAgent"
+    },
+    "VersionedLink": {
+      "@id": "VersionedLink"
+    }
+  },
+  "@type": "GenericActivity",
+  "id": "https://example.org/c06/site/S-001/activity/field-operations-2019-2021",
+  "name": "Field operations on site S-001, 2019 to 2021",
+  "startDate": "2019-01-01",
+  "endDate": "2021-12-31",
+  "wasAssociatedWith": [
+    "https://framework.regen.network/agent/01M728VMAS0ZEW61R9XDMRGV49"
+  ]
+}

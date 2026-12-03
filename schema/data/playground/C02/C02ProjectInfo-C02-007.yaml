@@ -27,7 +27,7 @@ hasReferenceId:
     referenceType: CFC Project ID
 projectSize:
   numericValue: 0
-  unit: unit:HA
+  hasUnit: unit:HA
 environmentType:
   - URBAN_TREES
 activity:
@@ -49,15 +49,8 @@ hasCoBenefits:
     supportsSDG:
       - SDG_3
       - SDG_11
-hasProjectDeveloper:
-  name: Trees Forever
-  description: Nonprofit organization planting and caring for trees in Iowa communities
-  url: https://treesforever.org/
-  image: https://regen-registry.s3.us-east-1.amazonaws.com/ecosystem-team-uploads/trees_forever_logo.gif
-  type: ORGANIZATION
-hasProjectVerifier:
-  name: Dr. Qingfu Xiao
-  type: INDIVIDUAL
+hasProjectDeveloper: https://framework.regen.network/agent/01M728VMA4E3CNM36T8WTEK7HY  # Trees Forever
+hasProjectVerifier: https://framework.regen.network/agent/01M728VMA58KTAV7MP0TBT33CX  # Dr. Qingfu Xiao
 creditClassVersion: V1.0
 marketType:
   - VOLUNTARY_MARKET

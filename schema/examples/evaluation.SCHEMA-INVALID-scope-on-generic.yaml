@@ -1,0 +1,26 @@
+# expect: 'scope' was unexpected
+# class: GenericEvaluation
+# A scope is part of a requirement evaluation. Without one, an evaluation
+# asserts nothing beyond its focal subject.
+name: Steward review of the plot A hedgerow planting
+claimStatement: >-
+  The planted hedgerow along the northern boundary of plot A is present along
+  its full length, as the planting log states.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAR6XGR414824ZATQ18
+assertedAt: "2026-06-10T09:00:00+00:00"
+hasSubject:
+  id: https://example.org/plot/A
+hasTarget:
+  - https://example.org/placeholder/claim-iri/generic-claim-v1
+hasResult:
+  outcome: https://example.org/vocab/review/confirmed
+rationale: The steward walked the boundary and compared it with the planting log.
+evaluationMethod:
+  - rfs:SiteInspection
+evaluationMethodDescription: On-site walkover by a community steward
+hasEvidenceCitation:
+  - source: regen:113FyhiPnebgnQywYeA4JAsgbzmfK38BVzQo8A4KK1nj3DX6wcXT.raw
+scope:
+  appliesTo:
+    - https://example.org/plot/A

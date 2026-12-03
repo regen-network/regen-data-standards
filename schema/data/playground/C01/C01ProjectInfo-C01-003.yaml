@@ -19,19 +19,16 @@ hasLinks:
     url: https://registry.verra.org/app/projectDetail/VCS/1218
     description: Verra registry page for this project
 hasReferenceId:
-  - identifier: 1218
+  - identifier: '1218'
     referenceType: VCS Project ID
 projectSize:
   numericValue: 7653
-  unit: unit:HA
+  hasUnit: unit:HA
 environmentType:
   - TROPICAL_FOREST
 activity:
   - CONSERVATION
-hasProjectDeveloper:
-  name: Ese´Eja Infierno Native Community
-  description: Forest owners committed to work to protect and manage the forest under a REDD+ project.
-  type: ORGANIZATION
+hasProjectDeveloper: https://framework.regen.network/agent/01M728VM9W34EE1ZGP58HRTT60  # Ese´Eja Infierno Native Community
 usesMethodology:
   - name: VM0007 REDD+ Methodology Framework
     url: https://verra.org/methodology/vm0007-redd-methodology-framework-redd-mf-v1-6/
