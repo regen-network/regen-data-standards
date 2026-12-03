@@ -628,6 +628,9 @@
     "2022-03-15",
     "2024-04-02"
   ],
+  "addressesRequirement": [
+    "https://example.org/placeholder/requirement-iri/example-registration-cp-1"
+  ],
   "hasEvidenceCitation": [
     {
       "@type": "EvidenceCitation",

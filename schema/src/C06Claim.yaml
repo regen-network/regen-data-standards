@@ -98,6 +98,7 @@ classes:
       stakeholders were consulted, carries its claimStatement alone, with the
       plan section as evidence.
     slots:
+      - addressesRequirement
       - governedBy
       - methodologyUse
       - isAggregateProject
@@ -118,6 +119,7 @@ classes:
       The project developer's assertions about one cohort: its crediting and
       permanence periods.
     slots:
+      - addressesRequirement
       - creditingPeriod
       - permanencePeriod
     slot_usage:
@@ -133,6 +135,7 @@ classes:
       primary land use and soil monitoring schedule. Records of its historic
       activity are cited as evidence.
     slots:
+      - addressesRequirement
       - siteProjectStartDate
       - startDateBasis
       - creditingPeriod
@@ -156,6 +159,7 @@ classes:
       ecosystem. The land register records and land cover datasets behind
       them are cited as evidence.
     slots:
+      - addressesRequirement
       - area
       - geometry
       - tenureBasis

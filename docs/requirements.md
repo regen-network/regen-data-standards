@@ -86,6 +86,15 @@ otherwise look like missing evidence or an unmet requirement. So the evaluator c
 read every selected record before running the queries and, if it cannot, reports an error naming
 the records, for a person to resolve, instead of running them.
 
+**Issuing the answer.** Software that issues a check's answer as an evaluation, with no person
+judging it, issues a `GenericRequirementEvaluation` as its claimant, by the rid of the version that
+ran, with the method `rfs:AutomatedCheck` and the check's explanation as its rationale. Satisfied
+gives `APPLICABLE` and `SATISFIED`; not met and missing evidence give `APPLICABLE` and
+`NOT_SATISFIED`. A check that sends the requirement to a person, and an error, are not judgments, so
+they give no evaluation. It is never a `RegistryRequirementEvaluation`, which records the judgment
+of a Registry review; a reviewer who relies on the check issues their own
+([evaluation-and-evidence.md](evaluation-and-evidence.md#requirementevaluation)).
+
 **Query language.** An evaluator that does not support a check's `queryLanguage` does not run the
 check and reports an error. A service that admits requirement sets may refuse a set whose checks are
 in a language it cannot run, so the author finds out when submitting it rather than at the first
@@ -167,6 +176,8 @@ names the set version with `appliesRequirementSet`.
 | [`generic-requirement.jsonld`](../schema/examples/generic-requirement.jsonld) | The crediting term of the public C06 credit class, citing page 7 of its version 1.5.2, with an executable check, including a query that sends a period of twenty years or more, which may include a renewal, to a person |
 | [`requirement-set.jsonld`](../schema/examples/requirement-set.jsonld) | A version of an invented registration checklist implementing that credit class, listing that requirement |
 | [`review.jsonld`](../schema/examples/review.jsonld) | The registration review of project P-001, applying that version |
+| [`c06-mvp-claim.jsonld`](../schema/examples/c06-mvp-claim.jsonld) | A site claim that names the requirement as the one it answers (`addressesRequirement`) |
+| [`generic-requirement-evaluation.jsonld`](../schema/examples/generic-requirement-evaluation.jsonld) | The answer of the requirement's check on that claim, issued in that review by the claims service version that ran it |
 | [`registry-requirement-evaluation.jsonld`](../schema/examples/registry-requirement-evaluation.jsonld) | An evaluation made in that review (`wasGeneratedBy`), applying the requirement |
 | `requirement.SCHEMA-INVALID-*.yaml`, `requirement-set.SCHEMA-INVALID-*.yaml`, `review.SCHEMA-INVALID-*.yaml` | A check without its query language, a human-review query without its explanation and the reverse, a set without requirements, a review without a requirement set |
 
