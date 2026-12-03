@@ -101,7 +101,8 @@ classes:
       - >-
         Implementation: abstract, like Evaluation, so its generated shape is
         open and a program can specialize it with fields of its own, as
-        RegistryRequirementEvaluation does.
+        RegistryRequirementEvaluation does. A requirement evaluation that
+        uses only the shared fields is a GenericRequirementEvaluation.
     slots:
       - scope
     slot_usage:
@@ -146,6 +147,22 @@ classes:
           slot_conditions:
             rationale:
               required: true
+
+  GenericRequirementEvaluation:
+    is_a: RequirementEvaluation
+    class_uri: rfs:GenericRequirementEvaluation
+    description: >-
+      A requirement evaluation that uses only the shared RequirementEvaluation
+      fields, for a judgment made under no program's review vocabulary, such
+      as the answer of a requirement's executable check, issued by the
+      software that ran it. It means no more than RequirementEvaluation: it
+      records no capacity of the issuer and does not speak for a program's
+      review.
+    comments:
+      - >-
+        Implementation: it exists as its own class so that such an evaluation
+        is validated with a closed shape, which the open RequirementEvaluation
+        base cannot give its direct instances.
 
   EvidenceSupportEvaluation:
     is_a: Evaluation

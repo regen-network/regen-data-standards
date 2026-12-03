@@ -4,8 +4,8 @@ description: >-
   The reusable base Claim: asserted content shared by every kind of claim.
   Claim-type schemas extend it (is_a: Claim) with domain content such as
   impacts, quantities, methodologies or activities; GenericClaim is the claim
-  type with base content only. Review state, anchoring
-  state and identifiers derived from a Claim's own canonical form are not
+  type with base content only, and the requirements it answers. Review state,
+  anchoring state and identifiers derived from a Claim's own canonical form are not
   Claim content. See docs/claim-base.md.
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -135,7 +135,8 @@ classes:
     class_uri: rfs:GenericClaim
     description: >-
       A claim that uses only the base fields, such as a written statement
-      with its claimants, time, subject and evidence. It means no more than
+      with its claimants, time, subject and evidence, and may name the
+      requirements it answers (addressesRequirement). It means no more than
       Claim. Impacts, quantities, activities and other domain content belong
       to a claim-type schema.
     comments:
@@ -144,6 +145,8 @@ classes:
         validated with a closed shape, which the open Claim base cannot give
         its direct instances; a GenericClaim with domain content is
         rejected.
+    slots:
+      - addressesRequirement
 
 slots:
   claimStatement:
