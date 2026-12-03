@@ -8,5 +8,4 @@ appliesRequirementSet:
   - https://example.org/placeholder/requirement-set-iri/example-registration-2025-11
 startDate: "2026-01-15"
 wasAssociatedWith:
-  - name: Example Registry
-    type: prov:Organization
+  - https://framework.regen.network/agent/01M728VMAQ59C7Q56CQCTCXX2S  # Example Registry

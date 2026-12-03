@@ -45,15 +45,18 @@ The check validates every document with both validators the schema generates:
   evaluation with the Evidence and Activity records, an Evidence record with
   the Activity records and the other Evidence records, excluding its own
   stored copy, since merged with itself its digest (a blank node) would be
-  duplicated.
+  duplicated. An AgentClaim is merged with nothing: the agents it names, such
+  as the software in isVersionOf, are named by rid, which the shapes do not
+  check against a record.
   Activity records are typed with a kind of Activity (GenericActivity,
   Capture, Review), so they are merged together with the class hierarchy
   gen-hierarchy publishes, which the store holds too. An evaluation names the
   Review it was made in (wasGeneratedBy), and a requirement cites its source
   document's file, which an Evidence record describes, so both are checked
   with these records too.
-  An Activity correction can reference an earlier Activity with replaces, so it
-  is checked with the other Activity records, excluding its own stored copy.
+  An Activity correction can reference an earlier Activity with replaces, so
+  it is checked with the other Activity records, excluding its own stored
+  copy, found by its Activity IRI.
 
 Each example must be current, its JSON-LD graph isomorphic to the fixture's
 published Turtle (run make gen-rdf first), and accepted by both validators. Each
@@ -76,6 +79,20 @@ For each example with citations, a claim's hasEvidenceCitation or a
 requirement's requirementSource, the check also changes a selector and requires
 that the cited file IRIs and the Evidence records that describe them (their
 sourceFile) stay the same, while the citing document's graph changes.
+
+Every record names its agents by rid (assertedBy, wasAssociatedWith, the
+ProjectInfo role slots), and each agent is described in AgentClaims. The check
+loads the AgentClaims gen-rdf wrote: every agent an example names in
+assertedBy must have one, and so must every agent any playground record names
+in one of AGENT_SLOTS. Every AgentClaim that revises
+another (wasRevisionOf) must describe the same agent (hasSubject) as the
+AgentClaim it revises, which it names by a placeholder ClaimIRI listed in
+AGENT_CLAIM_IRIS. Every agent an AgentClaim names in isVersionOf must have an
+AgentClaim that describes it with agentKind SOFTWARE_AGENT (prov:SoftwareAgent).
+Neither generated validator can compare two records, so a schema-invalid
+example marked "# check: revision changes the subject" or "# check:
+isVersionOf names no software agent" must be accepted by both and rejected by
+this check.
 
 The generic examples are GenericClaims, GenericEvaluations and
 GenericRequirements, whose shapes are closed. The base Claim, Evaluation and
@@ -132,7 +149,7 @@ MODULES = {
     "C06CohortClaim": "src/C06Claim.yaml",
     "C06SiteClaim": "src/C06Claim.yaml",
     "C06PlotClaim": "src/C06Claim.yaml",
-    "SoftwareAgent": "src/Agent.yaml",
+    "AgentClaim": "src/AgentClaim.yaml",
     "GenericRequirement": "src/Requirement.yaml",
     "RequirementSet": "src/Requirement.yaml",
     "Review": "src/Requirement.yaml",
@@ -164,6 +181,9 @@ EXAMPLES = {
     "data/playground/C06CohortClaim/C06CohortClaim-mvp-001.yaml": "examples/c06-cohort-claim.jsonld",
     "data/playground/C06PlotClaim/C06PlotClaim-mvp-001.yaml": "examples/c06-plot-claim.jsonld",
     "data/playground/C06ProjectClaim/C06ProjectClaim-statement-001.yaml": "examples/c06-project-claim-statement.jsonld",
+    "data/playground/AgentClaim/AgentClaim-hedgerow-cooperative.yaml": "examples/agent-claim.jsonld",
+    "data/playground/AgentClaim/AgentClaim-hedgerow-cooperative-revision.yaml": "examples/agent-claim-revision.jsonld",
+    "data/playground/AgentClaim/AgentClaim-meeting-sensor-1.4.2.yaml": "examples/agent-claim-software-version.jsonld",
     "data/playground/GenericRequirement/GenericRequirement-example-crediting-period.yaml": "examples/generic-requirement.jsonld",
     "data/playground/RequirementSet/RequirementSet-example-registration-2025-11.yaml": "examples/requirement-set.jsonld",
     "data/playground/Review/Review-P-001-registration.yaml": "examples/review.jsonld",
@@ -177,8 +197,30 @@ RECORD_GLOBS = {
         "data/playground/Capture/*.ttl",
         "data/playground/Review/*.ttl",
     ],
+    "agent_claim": ["data/playground/AgentClaim/*.ttl"],
 }
+# The AgentClaim each placeholder ClaimIRI stands for (regen-network/claims#1).
+AGENT_CLAIM_IRIS = {
+    "https://example.org/placeholder/claim-iri/agent-claim-hedgerow-cooperative-v1":
+        "data/playground/AgentClaim/AgentClaim-hedgerow-cooperative.ttl",
+}
+RFS = "https://framework.regen.network/schema/"
+AGENT_CLAIM = rdflib.URIRef(RFS + "AgentClaim")
+ASSERTED_BY = rdflib.URIRef(RFS + "assertedBy")
+HAS_SUBJECT = rdflib.URIRef(RFS + "hasSubject")
+WAS_REVISION_OF = rdflib.URIRef("http://www.w3.org/ns/prov#wasRevisionOf")
+IS_VERSION_OF = rdflib.URIRef("http://purl.org/dc/terms/isVersionOf")
+AGENT_KIND = rdflib.URIRef(RFS + "agentKind")
+SOFTWARE_AGENT = rdflib.URIRef("http://www.w3.org/ns/prov#SoftwareAgent")
+REVISION_MARK = "# check: revision changes the subject"
+VERSION_MARK = "# check: isVersionOf names no software agent"
+# The slots that name an agent by rid.
+AGENT_SLOTS = ["assertedBy", "wasAssociatedWith", "hasProjectDeveloper", "hasProjectMonitor",
+               "hasProjectOperator", "hasProjectOwner", "hasProjectPartner", "hasProjectVerifier",
+               "hasEnvironmentalAuthority"]
 ACTIVITY_CLASSES = {"GenericActivity", "Capture", "Review"}
+ACTIVITY_TYPES = {rdflib.URIRef(RFS + name) for name in ACTIVITY_CLASSES}
+EVIDENCE_TYPE = rdflib.URIRef("https://framework.regen.network/schema/Evidence")
 GRAPH_MARK = "# graph: with the Evidence records"
 HIERARCHY = "data/playground/vocabulary/hierarchy.ttl"
 # The abstract base each generic class stands for, whose shape is open, and a
@@ -345,7 +387,7 @@ def as_extension(view, graph, class_name, without=None):
 
 
 def record_store():
-    """The Evidence and Activity records as the graph store holds them: gen-rdf's Turtle."""
+    """The Evidence, Activity and AgentClaim records as the graph store holds them: gen-rdf's Turtle."""
     store = {}
     for kind, patterns in RECORD_GLOBS.items():
         paths = sorted(path for pattern in patterns for path in glob.glob(pattern))
@@ -353,6 +395,7 @@ def record_store():
             sys.exit(f"No {kind} record Turtle found: run make gen-rdf")
         store[kind] = rdflib.Graph()
         store[kind + "_records"] = []
+        store[kind + "_paths"] = paths
         for path in paths:
             record = lexical_graph(Path(path).read_text(), "turtle")
             store[kind + "_records"].append(record)
@@ -366,27 +409,101 @@ def record_store():
 def with_store(graph, store, class_name=None):
     """Return graph merged with the records a document of class_name can reference.
 
-    An Activity correction references an earlier Activity, and an Evidence
-    revision an earlier Evidence record. Exclude the document's own stored
-    copy so nested blank nodes, such as an operator or a digest, are not
-    duplicated. An Evidence record also references Activity records."""
-    own_iris = {s for s in graph.subjects() if isinstance(s, rdflib.URIRef)}
-    if class_name in ACTIVITY_CLASSES:
-        merged = graph + hierarchy()
+    An Activity correction references an earlier Activity, so it is merged
+    with the other Activity records except its own stored copy, found by the
+    document's Activity IRI. Matching any IRI it holds would also leave out
+    the records it replaces: the agents it names are IRIs (their rids), and
+    other Activity records name the same agents. An Evidence record
+    references Activity records, and a revision an earlier Evidence record, so
+    it is merged with the other Evidence records except its own stored copy,
+    found by its Evidence IRI: merged with itself, its digest (a blank node)
+    would be duplicated. Other documents are merged with the Activity and
+    Evidence records, except an AgentClaim, which is merged with nothing:
+    the agents it names are rids, which its shape does not check against a
+    record."""
+    merged = rdflib.Graph()
+    merged += graph
+    if class_name == "AgentClaim":
+        pass
+    elif class_name in ACTIVITY_CLASSES:
+        merged += hierarchy()
+        own_iris = {s for s, kind in graph.subject_objects(RDF.type) if kind in ACTIVITY_TYPES}
         for record in store["activity_records"]:
             if not own_iris.intersection(record.subjects()):
                 merged += record
-        return merged
-    merged = rdflib.Graph()
-    merged += graph
-    merged += store["activity"]
-    if class_name == "Evidence":
-        for record in store["evidence_records"]:
-            if not own_iris.intersection(record.subjects()):
-                merged += record
     else:
-        merged += store["evidence"]
+        merged += store["activity"]
+        if class_name == "Evidence":
+            own_iris = set(graph.subjects(RDF.type, EVIDENCE_TYPE))
+            for record in store["evidence_records"]:
+                if not own_iris.intersection(record.subjects()):
+                    merged += record
+        else:
+            merged += store["evidence"]
     return merged
+
+
+def agents_named_in_records(view):
+    """For each agent the playground records name in AGENT_SLOTS, the records that name it."""
+    slots = {rdflib.URIRef(view.get_uri(view.all_slots()[name], expand=True)) for name in AGENT_SLOTS}
+    named = {}
+    for path in sorted(glob.glob("data/playground/*/*.ttl")):
+        graph = rdflib.Graph().parse(path, format="turtle")
+        for slot in slots:
+            for agent in graph.objects(None, slot):
+                named.setdefault(agent, []).append(path)
+    return named
+
+
+def described_agents(store):
+    """The agents the AgentClaims describe: their hasSubject rids."""
+    return {o for record in store["agent_claim_records"] for o in record.objects(None, HAS_SUBJECT)}
+
+
+def agent_kinds(store):
+    """For each agent the AgentClaims describe, the kinds (agentKind) they give it."""
+    kinds = {}
+    for record in store["agent_claim_records"]:
+        for agent in record.objects(None, HAS_SUBJECT):
+            kinds.setdefault(agent, set()).update(record.objects(agent, AGENT_KIND))
+    return kinds
+
+
+def version_problems(graph, store):
+    """For each agent graph names in isVersionOf, why no AgentClaim describes it as a software agent."""
+    kinds = agent_kinds(store)
+    problems = []
+    for software in sorted(set(graph.objects(None, IS_VERSION_OF)), key=str):
+        if software not in kinds:
+            problems.append(f"no AgentClaim describes {software}")
+        elif kinds[software] != {SOFTWARE_AGENT}:
+            problems.append(f"the AgentClaims describe {software} as {sorted(map(str, kinds[software]))},"
+                            f" not {SOFTWARE_AGENT}")
+    return problems
+
+
+def revisions(graph):
+    """The AgentClaims in graph that revise another, with the ClaimIRI each names."""
+    return [(claim, revised) for claim in graph.subjects(RDF.type, AGENT_CLAIM)
+            for revised in graph.objects(claim, WAS_REVISION_OF)]
+
+
+def revision_problems(graph, store):
+    """For each AgentClaim in graph that revises another, how its subject differs
+    from the subject of the AgentClaim it revises."""
+    problems = []
+    for claim, revised in revisions(graph):
+        path = AGENT_CLAIM_IRIS.get(str(revised))
+        if path not in store["agent_claim_paths"]:
+            problems.append(f"revises {revised}, which names no AgentClaim in AGENT_CLAIM_IRIS")
+            continue
+        earlier = store["agent_claim_records"][store["agent_claim_paths"].index(path)]
+        subjects = set(graph.objects(claim, HAS_SUBJECT))
+        earlier_subjects = set(earlier.objects(None, HAS_SUBJECT))
+        if subjects != earlier_subjects:
+            problems.append(f"subject {sorted(map(str, subjects))}, revised AgentClaim's subject"
+                            f" {sorted(map(str, earlier_subjects))}")
+    return problems
 
 
 def citations(data):
@@ -523,6 +640,15 @@ def main(mode):
             else:
                 print(f"❌ {example}: changing a selector changed the cited files or their Evidence records, or nothing")
                 failures += 1
+        claimants = set(jsonld.objects(None, ASSERTED_BY))
+        missing = claimants - described_agents(store)
+        if not claimants:
+            pass
+        elif not missing:
+            print(f"✅ {example}: every agent it names in assertedBy has an AgentClaim")
+        else:
+            print(f"❌ {example}: no AgentClaim describes {sorted(map(str, missing))}")
+            failures += 1
         if class_name in OPEN_BASES:
             base, required = OPEN_BASES[class_name]
             graph = with_store(lexical_graph(text, "json-ld"), store, class_name) + classes
@@ -554,12 +680,63 @@ def main(mode):
                 print(f"❌ {example} with an undeclared field: rejected by {sorted(map(str, shapes)) or 'no shape'}")
                 failures += 1
 
+    named = agents_named_in_records(SchemaView(SCHEMA))
+    missing = sorted(set(named) - described_agents(store))
+    if not missing:
+        print(f"✅ every agent the playground records name in {', '.join(AGENT_SLOTS)} has an AgentClaim ({len(named)} agents)")
+    for agent in missing:
+        print(f"❌ no AgentClaim describes {agent}, named in {named[agent][0]}"
+              + (f" and {len(named[agent]) - 1} other record(s)" if len(named[agent]) > 1 else ""))
+        failures += 1
+
+    for record, path in zip(store["agent_claim_records"], store["agent_claim_paths"]):
+        if not revisions(record):
+            continue
+        problems = revision_problems(record, store)
+        if not problems:
+            print(f"✅ {path}: describes the same agent as the AgentClaim it revises")
+        else:
+            print(f"❌ {path}: a revision must describe the same agent as the AgentClaim it revises ({problems[0]})")
+            failures += 1
+
+    for record, path in zip(store["agent_claim_records"], store["agent_claim_paths"]):
+        if (None, IS_VERSION_OF, None) not in record:
+            continue
+        problems = version_problems(record, store)
+        if not problems:
+            print(f"✅ {path}: an AgentClaim describes the software it isVersionOf as a software agent")
+        else:
+            print(f"❌ {path}: isVersionOf must name an agent described as a software agent ({problems[0]})")
+            failures += 1
+
     for invalid in sorted(glob.glob(INVALID_GLOB)):
         content = Path(invalid).read_text()
         expected = content.splitlines()[0].removeprefix("# expect:").strip()
         class_name = invalid_class(content)
         module = module_for(class_name)
         valid, output = json_schema_check(invalid, class_name)
+        if REVISION_MARK in content:
+            graph = lexical_graph(build(module, class_name, invalid), "json-ld")
+            conforms, messages = shacl_report(with_store(graph, store, class_name), module["shapes"])
+            problems = revision_problems(graph, store)
+            if valid and conforms and problems:
+                print(f"✅ {invalid}: JSON Schema and SHACL accept it, and the revision check rejects it ({problems[0]})")
+            else:
+                print(f"❌ {invalid}: expected JSON Schema and SHACL to accept it and the revision check to reject it"
+                      f" (JSON Schema {valid}, SHACL {conforms}, revision check {problems or 'accepts it'})\n{output}")
+                failures += 1
+            continue
+        if VERSION_MARK in content:
+            graph = lexical_graph(build(module, class_name, invalid), "json-ld")
+            conforms, messages = shacl_report(with_store(graph, store, class_name), module["shapes"])
+            problems = version_problems(graph, store)
+            if valid and conforms and problems:
+                print(f"✅ {invalid}: JSON Schema and SHACL accept it, and the isVersionOf check rejects it ({problems[0]})")
+            else:
+                print(f"❌ {invalid}: expected JSON Schema and SHACL to accept it and the isVersionOf check to reject it"
+                      f" (JSON Schema {valid}, SHACL {conforms}, isVersionOf check {problems or 'accepts it'})\n{output}")
+                failures += 1
+            continue
         if GRAPH_MARK in content:
             if valid:
                 print(f"✅ {invalid}: JSON Schema accepts it alone")

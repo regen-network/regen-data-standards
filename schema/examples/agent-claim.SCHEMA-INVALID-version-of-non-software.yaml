@@ -1,0 +1,18 @@
+# expect: accepted by JSON Schema and SHACL
+# class: AgentClaim
+# check: isVersionOf names no software agent
+# isVersionOf names the software the described agent is a version of. This one
+# names the sensor's operator, which its AgentClaim describes as an
+# organization. isVersionOf names an agent by rid, so neither generated
+# validator checks its kind, and make check-claim-examples checks it.
+name: Example Meeting Sensor 1.4.2
+claimStatement: >-
+  Example Meeting Sensor 1.4.2 is version 1.4.2 of Example Sensor Operator.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAPWA187TKNVBQXCH6T
+assertedAt: "2026-04-01T09:00:00+00:00"
+hasSubject:
+  id: https://framework.regen.network/agent/01M728VMAMFNHKG12A8CNH9XW8
+  agentKind: SOFTWARE_AGENT
+softwareVersion: "1.4.2"
+isVersionOf: https://framework.regen.network/agent/01M728VMAPWA187TKNVBQXCH6T
