@@ -1,0 +1,16 @@
+# Synthetic example (minted agent rids): Example Registry describes version
+# 0.4.0 of the claims service, the issuer of the automated requirement
+# evaluation (GenericRequirementEvaluation-crediting-term-001), as a version
+# of the service across its versions, which it names by rid with isVersionOf.
+name: Example Claims Service 0.4.0
+claimStatement: >-
+  Example Claims Service 0.4.0 is version 0.4.0 of Example Claims Service.
+inLanguage: en
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAQ59C7Q56CQCTCXX2S
+assertedAt: "2026-07-01T09:00:00+00:00"
+hasSubject:
+  id: https://framework.regen.network/agent/01M8Y8E6167KKN4MDSB2GNCTG2
+  agentKind: SOFTWARE_AGENT
+softwareVersion: "0.4.0"
+isVersionOf: https://framework.regen.network/agent/01M8Y8E60VSMKA1C0TS2Z01EZK

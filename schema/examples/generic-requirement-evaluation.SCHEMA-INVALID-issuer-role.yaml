@@ -1,0 +1,32 @@
+# expect: 'issuerRole' was unexpected
+# class: GenericRequirementEvaluation
+# An issuer role is the capacity in which a program's review records the
+# issuer. A generic requirement evaluation speaks for no program's review, so
+# it has none; a registry's judgment is a RegistryRequirementEvaluation.
+name: Automated check of the crediting term of site S-001
+claimStatement: >-
+  The claim about site S-001 states a crediting period from 15 March 2022 to
+  14 March 2032, both dates included, which is ten years, as requirement
+  EXAMPLE-REGISTRATION-CP-1 requires.
+assertedBy:
+  - https://framework.regen.network/agent/01M8Y8E6167KKN4MDSB2GNCTG2
+assertedAt: "2026-07-20T10:15:00+00:00"
+hasSubject:
+  id: https://example.org/c06/site/S-001
+hasTarget:
+  - https://example.org/placeholder/claim-iri/c06-site-claim-mvp-001
+appliesRequirement:
+  - https://example.org/placeholder/requirement-iri/example-registration-cp-1
+wasGeneratedBy: https://example.org/c06/project/P-001/review/registration
+hasResult:
+  applicability: APPLICABLE
+  outcome: SATISFIED
+rationale: >-
+  The claim states a ten-year crediting period. This does not establish that
+  the cited plan states it.
+evaluationMethod:
+  - rfs:AutomatedCheck
+evaluationMethodDescription: >-
+  The requirement's executable check, run on the claim and the records it
+  cites.
+issuerRole: OTHER

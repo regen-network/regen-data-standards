@@ -48,7 +48,7 @@ flowchart LR
 |---|---|---|---|
 | C06 claims | The project developer, as claimant, from its project plan and datasets | Registry review, rule evaluation (WP5), the verifier, auditors, graph queries (WP4), publication (WP7) | New `C06Claim` schema; classes `is_a Claim` |
 | C06 subjects | Defined once in the C06 claim schema. A subject's IRI is minted once and never built from a field a claim can correct, such as `siteKey`, so it stays the same when those fields are corrected; who mints it is for [claims#55](https://github.com/regen-network/claims/issues/55) | Every claim and evaluation about them | `is_a ClaimSubject` |
-| `Evaluation` and `RequirementEvaluation` (abstract), `GenericEvaluation`, `EvidenceSupportEvaluation`, `ClaimConsistencyEvaluation` | Any issuer of a judgment | Review workflows (WP5), verifiers, auditors, Ledger attestation (WP6-01), external mappings (WP7) | `Attestation.yaml` rewritten: `is_a Claim`, program-agnostic |
+| `Evaluation` and `RequirementEvaluation` (abstract), `GenericEvaluation`, `GenericRequirementEvaluation`, `EvidenceSupportEvaluation`, `ClaimConsistencyEvaluation` | Any issuer of a judgment, including software that runs a requirement's check | Review workflows (WP5), verifiers, auditors, Ledger attestation (WP6-01), external mappings (WP7) | `Attestation.yaml` rewritten: `is_a Claim`, program-agnostic |
 | `RegistryRequirementEvaluation`, `RegistryFindingEvaluation`, `RegistryReportEvaluation` | The Registry Agent, an independent verifier (VVB), the Credit Class Admin | The same | New module; each declares the `RegistryReviewEvaluation` mixin; `RegistryRequirementEvaluation is_a RequirementEvaluation`, the others `is_a Evaluation` |
 | `Evidence` | Whoever cites a source | Reviewers, the resolver (WP6-04), auditors | The #85 skeleton, extended; no subclasses |
 | `Activity` (abstract), `GenericActivity`, `Capture` | Whoever cites the evidence it generated; for a `Capture`, the sensor or tool that fetched a source | Reviewers checking when and by whom evidence was produced, and which capture of a source is the latest | New module; `ProvActivity` mixin; records of their own, referenced by IRI |
@@ -77,7 +77,7 @@ grouped by the issuer's `findingLabel`.
 | `core.yaml` | `inLanguage` and `wasRevisionOf` move here from `ClaimVocabulary.yaml`, unchanged, so that `Evidence`, which `ClaimVocabulary` imports, can use them. | as before |
 | `Evidence.yaml` | Adds the file it describes (`sourceFile`, its Raw IRI) and revisions (`wasRevisionOf`), the source hash, language, resolver, DCMI type, format, licence reference, issue date and generating activity (`wasGeneratedBy`), the integrity-outcome terms, and the citation profile (`EvidenceCitation`, which names the file, with Web Annotation selectors). | adds `Activity` |
 | `Activity.yaml` | New: the abstract `Activity` (IRI, `name`, `description`, `wasAssociatedWith`, `replaces`), `GenericActivity` (`startDate`, `endDate`) and `Capture` (`used`, `startedAtTime`, `endedAtTime`). `startDate` and `endDate` move here from `C06Claim.yaml`. It is a separate module because `Evidence` needs it and `ClaimVocabulary` imports `Evidence`. | `Agent`, `ProvAlignment` |
-| `Evaluation.yaml` | Replaces `Attestation.yaml`: the abstract `Evaluation is_a Claim`, `GenericEvaluation`, `Scope`, and the program-agnostic kinds: the abstract `RequirementEvaluation`, `EvidenceSupportEvaluation` and `ClaimConsistencyEvaluation`, with their verdict enums. An evaluation can name the `Review` it was made in (`wasGeneratedBy`). | `Claim`, `ClaimVocabulary`, `Requirement` |
+| `Evaluation.yaml` | Replaces `Attestation.yaml`: the abstract `Evaluation is_a Claim`, `GenericEvaluation`, `Scope`, and the program-agnostic kinds: the abstract `RequirementEvaluation` with `GenericRequirementEvaluation`, `EvidenceSupportEvaluation` and `ClaimConsistencyEvaluation`, with their verdict enums. An evaluation can name the `Review` it was made in (`wasGeneratedBy`). | `Claim`, `ClaimVocabulary`, `Requirement` |
 | `Requirement.yaml` | New: the abstract `Requirement`, `GenericRequirement`, `RequirementSet`, `RequirementCheck`, `EvidenceKind` and `Review` (`is_a Activity`). See [requirements.md](requirements.md). | `Activity`, `ClaimVocabulary`, `Evidence` |
 | `RegistryReviewEvaluation.yaml` | New: the `RegistryReviewEvaluation` mixin (issuer role, conditions, required method), the kinds that declare it, `RegistryRequirementEvaluation` (`is_a RequirementEvaluation`), `RegistryFindingEvaluation` and `RegistryReportEvaluation`, `Condition`, and the review enums. | `Evaluation` |
 | `C06Claim.yaml` | New, version 0.1.0: four subject classes, five claim classes. | `Claim`, `ClaimSubject`, `ClaimVocabulary`, `taxonomy` |
@@ -113,8 +113,8 @@ program defines outside this schema, and lets a kind add fields. A judgment made
 vocabulary is a `GenericEvaluation`, whose shape is closed, as `GenericClaim` is for claims.
 
 `GenericClaim` is a claim that uses only the base fields, such as a written statement with its
-claimants, time, subject and evidence; `GenericEvaluation` is an evaluation that uses only the
-shared Evaluation fields, with a generic result if any. Each means no more than its base. They exist as
+claimants, time, subject and evidence, and may name the requirements it answers; `GenericEvaluation`
+is an evaluation that uses only the shared Evaluation fields, with a generic result if any. Each means no more than its base. They exist as
 their own classes so that such records are validated with a closed shape: a generated shape is open
 or closed for a class and all its subclasses alike, so an open base cannot also close its own direct
 instances. SHACL could express that with a hand-written SPARQL-based target, which `gen-shacl` does
@@ -145,6 +145,7 @@ classDiagram
         hasResult
     }
     class GenericEvaluation
+    class GenericRequirementEvaluation
     class Scope {
         appliesTo
         exclusion
@@ -179,6 +180,7 @@ classDiagram
     Evaluation <|-- RequirementEvaluation
     Evaluation <|-- EvidenceSupportEvaluation
     Evaluation <|-- ClaimConsistencyEvaluation
+    RequirementEvaluation <|-- GenericRequirementEvaluation
     RequirementEvaluation <|-- RegistryRequirementEvaluation
     Evaluation <|-- RegistryFindingEvaluation
     Evaluation <|-- RegistryReportEvaluation
@@ -267,7 +269,12 @@ corrected by a new version before its evidence is evaluated.
 Whether one focal subject satisfies one exact requirement version (`appliesRequirement`, exactly
 one): it records whether the requirement applies to the subject and, when it does, whether the subject
 satisfies it. It is abstract, like `Evaluation`, so a program specializes it, as
-`RegistryRequirementEvaluation` does. Each requirement assessed is its own evaluation, so a record
+`RegistryRequirementEvaluation` does. A requirement evaluation made under no program's review
+vocabulary is a `GenericRequirementEvaluation`, whose shape is closed: it has the shared fields only
+and no issuer role ([example](../schema/examples/generic-requirement-evaluation.SCHEMA-INVALID-issuer-role.yaml)
+with one). Software that runs a requirement's executable check and issues its answer makes one, as
+its claimant: it speaks for no program's review, so it is never a `RegistryRequirementEvaluation`
+([example](../schema/examples/generic-requirement-evaluation.jsonld)). Each requirement assessed is its own evaluation, so a record
 cannot give two requirements one shared outcome
 ([example](../schema/examples/registry-requirement-evaluation.SCHEMA-INVALID-two-requirements.yaml) with two
 requirements).
@@ -548,7 +555,7 @@ database, is cited through a captured export and its hash.
 **Evaluation method** (`evaluationMethod`, `evaluationMethodDescription`): the procedures the
 evaluator used to reach the assessment, as method IRIs, with an optional description in the
 evaluator's words. The recommended shared methods are the `EvaluationMethodType` values (document
-review, site inspection, record comparison, recalculation); a program can use its own method IRIs
+review, site inspection, record comparison, recalculation, automated check); a program can use its own method IRIs
 without a schema change. Three questions that a single "verification method" used to mix are kept
 apart ([discussion](https://github.com/regen-network/regen-data-standards/pull/90#discussion_r4254906674)):
 how the evaluator reached the assessment (`evaluationMethod`), who evaluated and in what capacity
@@ -572,9 +579,10 @@ Two relations reference requirements, from the two sides:
   not the claimant named them.
 - `addressesRequirement`, where a claimant names a requirement: the requirement versions the claimant
   presents a Claim, or part of it, as responding to. It records intent only and implies neither that
-  the requirement applies nor that it is met. It is not on the base Claim, since many claims respond
-  to no requirement; a claim type selects it, as `DeviationRequest` does for the requirements a
-  deviation replaces.
+  the requirement applies nor that it is met; it tells a reviewer which requirements to evaluate the
+  claim against. It is not on the base Claim, so that agent claims and evaluations do not have it: a
+  claim type selects it, as `GenericClaim` and the C06 claim types do (optional), and as
+  `DeviationRequest` does for the requirements a deviation replaces (required).
 
 ## C06 claims
 
@@ -582,8 +590,8 @@ A C06 claim class adds fields only where a registration requirement needs a spec
 checked (a date, a period, an identifier, an area, a category). A requirement that only needs the
 project plan to contain a statement is answered by a `C06ProjectClaim` with no structured fields:
 the developer's words in `claimStatement` and the plan section as evidence. Every Claim requires a
-`claimStatement`, so no separate statement class is needed. Which requirement a statement answers is recorded by
-the reviewer's evaluation.
+`claimStatement`, so no separate statement class is needed. The developer may name the requirement a
+claim answers with `addressesRequirement`; whether the claim meets it is recorded by an evaluation.
 
 Subjects hold what identifies a thing and places it in the project; values that reviewers judge are
 on the claims, because a later plan version or another party can assert them differently.
@@ -633,7 +641,7 @@ validators.
 
 | Example | Shows |
 |---|---|
-| [`c06-mvp-claim.jsonld`](../schema/examples/c06-mvp-claim.jsonld) | A `C06SiteClaim`: base Claim fields, a `Site` subject with its identifying fields, C06 values, evidence as a document and datasets, and a citation of a plan page narrowed to a quotation |
+| [`c06-mvp-claim.jsonld`](../schema/examples/c06-mvp-claim.jsonld) | A `C06SiteClaim`: base Claim fields, a `Site` subject with its identifying fields, C06 values, evidence as a document and datasets, a citation of a plan page narrowed to a quotation, and the requirement the claim answers (`addressesRequirement`) |
 | [`c06-project-claim.jsonld`](../schema/examples/c06-project-claim.jsonld) | A `C06ProjectClaim` with the exact credit class, program guide and methodology versions it is governed by, periods, a requested deviation, and two citations of one plan |
 | [`c06-cohort-claim.jsonld`](../schema/examples/c06-cohort-claim.jsonld) | A `C06CohortClaim` |
 | [`c06-plot-claim.jsonld`](../schema/examples/c06-plot-claim.jsonld) | A `C06PlotClaim` with a tenure basis, a land-use history and a GeoPackage feature, and the land register extract and land cover maps as evidence |
@@ -650,6 +658,7 @@ validators.
 | [`generic-claim-participants.jsonld`](../schema/examples/generic-claim-participants.jsonld) | A `GenericClaim` that names who was invited to the same meeting, citing its calendar entry, fetched by a separate capture |
 | [`generic-claim-meeting-statement.jsonld`](../schema/examples/generic-claim-meeting-statement.jsonld) | A `GenericClaim` that a participant made in the same meeting, with the participant as its claimant, the time they said it and the transcript lines they spoke |
 | [`generic-evaluation.jsonld`](../schema/examples/generic-evaluation.jsonld) | A `GenericEvaluation`, with no program vocabulary, and an evaluation method with a description in the steward's words |
+| [`generic-requirement-evaluation.jsonld`](../schema/examples/generic-requirement-evaluation.jsonld) | A `GenericRequirementEvaluation`: a version of a claims service, as claimant, issues the answer of a requirement's executable check on a site claim, with the `rfs:AutomatedCheck` method and the review it was made in |
 | [`evidence-support-evaluation.jsonld`](../schema/examples/evidence-support-evaluation.jsonld) | An `EvidenceSupportEvaluation`: two `Evidence` records that support a claim but are not enough to establish it |
 | [`claim-consistency-evaluation.jsonld`](../schema/examples/claim-consistency-evaluation.jsonld) | A `ClaimConsistencyEvaluation` recording that a claim's statement and area field disagree |
 | [`registry-requirement-evaluation.jsonld`](../schema/examples/registry-requirement-evaluation.jsonld) | A `RegistryRequirementEvaluation`: a confirmation that a requirement is satisfied, with targets, a relied-on claim, the governing credit class version and the requirement version, a scope, a condition, and the review it was made in |
@@ -664,7 +673,7 @@ handling, and that imported definitions are not separate whole-claim targets. As
 [`docs/claim-base.md`](claim-base.md):
 
 1. The validator starts from the class the root node declares (`C06SiteClaim`, `GenericEvaluation`,
-   `RegistryRequirementEvaluation`, `Capture`…); each has one shape. `Evaluation`,
+   `GenericRequirementEvaluation`, `RegistryRequirementEvaluation`, `Capture`…); each has one shape. `Evaluation`,
    `RequirementEvaluation` and `Activity` are abstract, like `Claim`, and `RegistryReviewEvaluation`
    is a mixin; none is an entry point.
    Their shapes are open and check the fields their kinds share. Neither generated validator rejects a document typed with an abstract class, so the

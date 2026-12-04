@@ -94,15 +94,16 @@ example marked "# check: revision changes the subject" or "# check:
 isVersionOf names no software agent" must be accepted by both and rejected by
 this check.
 
-The generic examples are GenericClaims, GenericEvaluations and
-GenericRequirements, whose shapes are closed. The base Claim, Evaluation and
-Requirement are abstract, so their shapes are open: they check the base content
-of every claim type, kind of evaluation or kind of requirement and let it add
-fields. To check that, each generic example is also retyped as a class defined
+The generic examples are GenericClaims, GenericEvaluations,
+GenericRequirementEvaluations and GenericRequirements, whose shapes are closed.
+The base Claim, Evaluation, RequirementEvaluation and Requirement are abstract,
+so their shapes are open: they check the base content of every claim type, kind
+of evaluation or kind of requirement and let it add fields. To check that, each generic example is also retyped as a class defined
 outside this schema, with a field of its own and the rdfs:subClassOf triple that
 such a schema publishes with its data. The open base shape must accept it, and
 must reject it without a field the base requires (assertedBy for a Claim or an
-Evaluation, requirementStatement for a Requirement).
+Evaluation, appliesRequirement for a RequirementEvaluation, requirementStatement
+for a Requirement).
 
 Every other example (a claim type or a kind of evaluation) is also checked as
 the graph store holds it, with the class hierarchy gen-hierarchy publishes, so
@@ -139,6 +140,7 @@ MODULES = {
     "GenericActivity": "src/Activity.yaml",
     "Capture": "src/Activity.yaml",
     "GenericEvaluation": "src/Evaluation.yaml",
+    "GenericRequirementEvaluation": "src/Evaluation.yaml",
     "EvidenceSupportEvaluation": "src/Evaluation.yaml",
     "ClaimConsistencyEvaluation": "src/Evaluation.yaml",
     "RegistryReviewEvaluation": "src/RegistryReviewEvaluation.yaml",
@@ -167,6 +169,7 @@ EXAMPLES = {
     "data/playground/RegistryFindingEvaluation/RegistryFindingEvaluation-cl-001.yaml": "examples/registry-finding-evaluation.jsonld",
     "data/playground/RegistryReportEvaluation/RegistryReportEvaluation-validation-001.yaml": "examples/registry-report-evaluation.jsonld",
     "data/playground/Evaluation/GenericEvaluation-001.yaml": "examples/generic-evaluation.jsonld",
+    "data/playground/GenericRequirementEvaluation/GenericRequirementEvaluation-crediting-term-001.yaml": "examples/generic-requirement-evaluation.jsonld",
     "data/playground/Evidence/Evidence-field-records-S-001-2019-2021.yaml": "examples/evidence.jsonld",
     "data/playground/Evidence/Evidence-meeting-0042-transcript-v1.yaml": "examples/evidence-capture.jsonld",
     "data/playground/Evidence/Evidence-planting-log-2026-v1-revision.yaml": "examples/evidence-revision.jsonld",
@@ -229,6 +232,7 @@ HIERARCHY = "data/playground/vocabulary/hierarchy.ttl"
 OPEN_BASES = {
     "GenericClaim": ("Claim", "assertedBy"),
     "GenericEvaluation": ("Evaluation", "assertedBy"),
+    "GenericRequirementEvaluation": ("RequirementEvaluation", "appliesRequirement"),
     "GenericRequirement": ("Requirement", "requirementStatement"),
 }
 EXTENSION_FIELD = rdflib.URIRef("https://example.org/schema/extensionField")
