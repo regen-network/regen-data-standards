@@ -1,0 +1,12 @@
+# Synthetic example (a minted agent rid): Participant A, the claimant of
+# GenericClaim-006-meeting-statement.yaml, describes themselves, so a reader
+# of that Claim can find the claimant's name and kind from its rid.
+name: Participant A
+claimStatement: Participant A is a person.
+inLanguage: en
+assertedBy:
+  - https://framework.regen.network/agent/01M8ZPG96W5WZ37WAC6Z10FCKW
+assertedAt: "2026-05-01T09:00:00+00:00"
+hasSubject:
+  id: https://framework.regen.network/agent/01M8ZPG96W5WZ37WAC6Z10FCKW
+  agentKind: PERSON
