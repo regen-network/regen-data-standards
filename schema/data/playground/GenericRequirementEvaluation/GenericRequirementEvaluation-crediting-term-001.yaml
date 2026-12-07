@@ -6,9 +6,12 @@
 # result is the check's satisfied answer and the rationale its
 # satisfiedExplanation. The service speaks for no program's review, so this is
 # not a RegistryRequirementEvaluation: whether the registry agrees is a
-# separate evaluation by the registry. The target is a labelled placeholder
-# for the claim's ClaimIRI, and the applied requirement a placeholder for its
-# content identifier (regen-network/claims#1).
+# separate evaluation by the registry. The targets are the records the check
+# could read: the claim, by a labelled placeholder for its ClaimIRI, and the
+# Evidence records describing the three files it cites
+# (Evidence-project-plan-v2.1, Evidence-soil-sampling-2026-05 and
+# Evidence-field-records-S-001-2019-2021). The applied requirement is a
+# placeholder for its content identifier (regen-network/claims#1).
 name: Automated check of the crediting term of site S-001
 claimStatement: >-
   The claim about site S-001 states a crediting period from 15 March 2022 to
@@ -21,6 +24,9 @@ hasSubject:
   id: https://example.org/c06/site/S-001
 hasTarget:
   - https://example.org/placeholder/claim-iri/c06-site-claim-mvp-001
+  - https://framework.regen.network/evidence/01KSR49200SPXV93RJCZE6RMST
+  - https://framework.regen.network/evidence/01KSR4920067P4CRQBM5ATYHBW
+  - https://framework.regen.network/evidence/01KSR49200APEV9ZNRMMTVG6XX
 appliesRequirement:
   - https://example.org/placeholder/requirement-iri/example-registration-cp-1
 wasGeneratedBy: https://example.org/c06/project/P-001/review/registration

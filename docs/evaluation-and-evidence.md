@@ -114,8 +114,9 @@ vocabulary is a `GenericEvaluation`, whose shape is closed, as `GenericClaim` is
 
 `GenericClaim` is a claim that uses only the base fields, such as a written statement with its
 claimants, time, subject and evidence, and may name the requirements it answers; `GenericEvaluation`
-is an evaluation that uses only the shared Evaluation fields, with a generic result if any. Each means no more than its base. They exist as
-their own classes so that such records are validated with a closed shape: a generated shape is open
+is an evaluation that uses only the shared Evaluation fields, with a generic result if any. Each means
+no more than its base, apart from the requirements a `GenericClaim` can name. They exist as their
+own classes so that such records are validated with a closed shape: a generated shape is open
 or closed for a class and all its subclasses alike, so an open base cannot also close its own direct
 instances. SHACL could express that with a hand-written SPARQL-based target, which `gen-shacl` does
 not generate. Once a schema version is published they are entry points like any
@@ -274,7 +275,11 @@ vocabulary is a `GenericRequirementEvaluation`, whose shape is closed: it has th
 and no issuer role ([example](../schema/examples/generic-requirement-evaluation.SCHEMA-INVALID-issuer-role.yaml)
 with one). Software that runs a requirement's executable check and issues its answer makes one, as
 its claimant: it speaks for no program's review, so it is never a `RegistryRequirementEvaluation`
-([example](../schema/examples/generic-requirement-evaluation.jsonld)). Each requirement assessed is its own evaluation, so a record
+([example](../schema/examples/generic-requirement-evaluation.jsonld)). It takes responsibility only
+for the answer: that the check gave it on the records its `hasTarget` names, the Claim version and
+the record versions the check could read. Anyone can confirm that by running the check again.
+Whether the requirement is met, for a program, is the program reviewer's own evaluation, which may
+rely on the generic one. Each requirement assessed is its own evaluation, so a record
 cannot give two requirements one shared outcome
 ([example](../schema/examples/registry-requirement-evaluation.SCHEMA-INVALID-two-requirements.yaml) with two
 requirements).
@@ -658,7 +663,7 @@ validators.
 | [`generic-claim-participants.jsonld`](../schema/examples/generic-claim-participants.jsonld) | A `GenericClaim` that names who was invited to the same meeting, citing its calendar entry, fetched by a separate capture |
 | [`generic-claim-meeting-statement.jsonld`](../schema/examples/generic-claim-meeting-statement.jsonld) | A `GenericClaim` that a participant made in the same meeting, with the participant as its claimant, the time they said it and the transcript lines they spoke |
 | [`generic-evaluation.jsonld`](../schema/examples/generic-evaluation.jsonld) | A `GenericEvaluation`, with no program vocabulary, and an evaluation method with a description in the steward's words |
-| [`generic-requirement-evaluation.jsonld`](../schema/examples/generic-requirement-evaluation.jsonld) | A `GenericRequirementEvaluation`: a version of a claims service, as claimant, issues the answer of a requirement's executable check on a site claim, with the `rfs:AutomatedCheck` method and the review it was made in |
+| [`generic-requirement-evaluation.jsonld`](../schema/examples/generic-requirement-evaluation.jsonld) | A `GenericRequirementEvaluation`: a version of a claims service, as claimant, issues the answer of a requirement's executable check on a site claim, naming the claim and the `Evidence` records the check could read, with the `rfs:AutomatedCheck` method and the review it was made in |
 | [`evidence-support-evaluation.jsonld`](../schema/examples/evidence-support-evaluation.jsonld) | An `EvidenceSupportEvaluation`: two `Evidence` records that support a claim but are not enough to establish it |
 | [`claim-consistency-evaluation.jsonld`](../schema/examples/claim-consistency-evaluation.jsonld) | A `ClaimConsistencyEvaluation` recording that a claim's statement and area field disagree |
 | [`registry-requirement-evaluation.jsonld`](../schema/examples/registry-requirement-evaluation.jsonld) | A `RegistryRequirementEvaluation`: a confirmation that a requirement is satisfied, with targets, a relied-on claim, the governing credit class version and the requirement version, a scope, a condition, and the review it was made in |

@@ -136,8 +136,8 @@ classes:
     description: >-
       A claim that uses only the base fields, such as a written statement
       with its claimants, time, subject and evidence, and may name the
-      requirements it answers (addressesRequirement). It means no more than
-      Claim. Impacts, quantities, activities and other domain content belong
+      requirements it answers (addressesRequirement). Apart from naming those
+      requirements, it means no more than Claim. Impacts, quantities, activities and other domain content belong
       to a claim-type schema.
     comments:
       - >-

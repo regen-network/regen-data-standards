@@ -518,7 +518,10 @@
     "id": "https://example.org/c06/site/S-001"
   },
   "hasTarget": [
-    "https://example.org/placeholder/claim-iri/c06-site-claim-mvp-001"
+    "https://example.org/placeholder/claim-iri/c06-site-claim-mvp-001",
+    "https://framework.regen.network/evidence/01KSR49200SPXV93RJCZE6RMST",
+    "https://framework.regen.network/evidence/01KSR4920067P4CRQBM5ATYHBW",
+    "https://framework.regen.network/evidence/01KSR49200APEV9ZNRMMTVG6XX"
   ],
   "appliesRequirement": [
     "https://example.org/placeholder/requirement-iri/example-registration-cp-1"
