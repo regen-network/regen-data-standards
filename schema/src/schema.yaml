@@ -32,6 +32,7 @@ imports:
   - Evaluation
   - Requirement
   - RegistryReviewEvaluation
+  - ClaimSet
   - C06Claim
   - BT01ProjectInfo
   - C01ProjectInfo
