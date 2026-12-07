@@ -7,6 +7,10 @@
 # project claim names its credit class version (governedBy). Whether the
 # package meets a checklist is for a reviewer's Evaluation, which would name
 # the same ClaimSetIRI in hasTarget.
+# The package has a gap a reviewer would find: the site claim places site
+# S-001 in the 2022 cohort (P-001-2022), but the only cohort claim in the set
+# is about the 2021 cohort. The developer still presents the set as complete,
+# and the reviewer records the missing cohort claim in that Evaluation.
 name: Example project P-001 registration package
 claimStatement: >-
   These four claims, about the project, its 2021 cohort, site S-001 and plot

@@ -44,8 +44,8 @@ classes:
       - >-
         Implementation: the record has no IRI slot, because its IRI is
         computed from its content. In RDF it is one blank node typed
-        rfs:ClaimSet with one rfs:hasClaim statement per member, as the
-        proposed claims ADR 0002 D11 requires.
+        rfs:ClaimSet with one rfs:hasClaim statement per member, as
+        claims ADR 0002 D11 requires.
     slots:
       - hasClaim
 
@@ -110,7 +110,7 @@ slots:
         slot: its ClaimIRI is computed from its content. The schema checks
         only that each value is an IRI. That it is the ClaimIRI of an
         admitted Claim is checked by the service that records the set
-        (proposed claims ADR 0002 D10).
+        (claims ADR 0002 D10).
     range: uriorcurie
     required: true
     multivalued: true

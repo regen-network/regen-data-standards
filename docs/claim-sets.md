@@ -5,17 +5,17 @@ and the Claims that say something about a set. It builds on the base Claim in
 [`docs/claim-base.md`](claim-base.md) and the evaluations in
 [`docs/evaluation-and-evidence.md`](evaluation-and-evidence.md).
 
-Two proposed decisions in `regen-network/claims` lead here:
+Two decisions in `regen-network/claims` lead here, one accepted and one proposed:
 
-- [ADR 0002](https://github.com/regen-network/claims/blob/20f89f8d4b9483945bc9c2c4c7a440db113def6b/docs/adr/0002-claim-and-claim-set-identity.md)
-  ([regen-network/claims#60](https://github.com/regen-network/claims/pull/60)) defines a claim set
-  and its identity ([D10, D11](https://github.com/regen-network/claims/blob/20f89f8d4b9483945bc9c2c4c7a440db113def6b/docs/adr/0002-claim-and-claim-set-identity.md#L110-L111)),
+- [ADR 0002](https://github.com/regen-network/claims/blob/93f48119bc2d2d7ab78350353c64a69be7bccd87/docs/adr/0002-claim-and-claim-set-identity.md)
+  ([regen-network/claims#60](https://github.com/regen-network/claims/pull/60), accepted) defines a
+  claim set and its identity ([D10, D11](https://github.com/regen-network/claims/blob/93f48119bc2d2d7ab78350353c64a69be7bccd87/docs/adr/0002-claim-and-claim-set-identity.md#L114-L115)),
   and leaves the class and membership terms to this repository
-  ([Q3](https://github.com/regen-network/claims/blob/20f89f8d4b9483945bc9c2c4c7a440db113def6b/docs/adr/0002-claim-and-claim-set-identity.md#L160)).
+  ([Q3](https://github.com/regen-network/claims/blob/93f48119bc2d2d7ab78350353c64a69be7bccd87/docs/adr/0002-claim-and-claim-set-identity.md#L164)).
 - [ADR 0006](https://github.com/regen-network/claims/blob/5d7fad6574255928973ce9745d57b62e27000352/docs/adr/0006-ledger-anchoring-and-attestation.md)
-  ([regen-network/claims#69](https://github.com/regen-network/claims/pull/69)) says that an agent
-  who signs off a set attests a Claim that names it, and leaves open how a statement about a set
-  that is not a judgment is modelled
+  ([regen-network/claims#69](https://github.com/regen-network/claims/pull/69), proposed) says that
+  an agent who signs off a set attests a Claim that names it, and leaves open how a statement about
+  a set that is not a judgment is modelled
   ([Q2](https://github.com/regen-network/claims/blob/5d7fad6574255928973ce9745d57b62e27000352/docs/adr/0006-ledger-anchoring-and-attestation.md#L222)).
   In its review, [JC proposed](https://github.com/regen-network/claims/pull/69#discussion_r4553684010)
   one Claim type for each kind of statement, which this module follows.
@@ -130,7 +130,7 @@ A type is added when a workflow needs it, not ahead of time.
 | Example | Shows |
 |---|---|
 | [`claim-set.jsonld`](../schema/examples/claim-set.jsonld) | A `ClaimSet` of the four C06 example claims, named by placeholder ClaimIRIs |
-| [`claim-set-completeness-claim.jsonld`](../schema/examples/claim-set-completeness-claim.jsonld) | A `ClaimSetCompletenessClaim`: the developer presents that set as its complete registration package for project P-001 |
+| [`claim-set-completeness-claim.jsonld`](../schema/examples/claim-set-completeness-claim.jsonld) | A `ClaimSetCompletenessClaim`: the developer presents that set as its complete registration package for project P-001. The package has a gap a reviewer would find: the site claim places site S-001 in the 2022 cohort, but the set's only cohort claim is about the 2021 cohort. The reviewer records the missing claim in an Evaluation with the same ClaimSetIRI in `hasTarget`. |
 | `claim-set*.SCHEMA-INVALID-*.yaml` | An empty set, a set with a name, and a completeness claim that lists members instead of naming a set |
 
 `make -C schema check-claim-examples` checks both examples and the invalid documents with both
@@ -138,9 +138,10 @@ generated validators, as for the other claim examples.
 
 ## Open
 
-- **The terms depend on proposed ADRs.** ADR 0002 and ADR 0006 are under review. Once
-  `rfs:ClaimSet` and `rfs:hasClaim` are agreed, they are part of every claim set's hashed content,
-  and changing either changes every ClaimSetIRI (ADR 0002 D11).
+- **The terms are hashed.** ADR 0002 is accepted, and `rfs:ClaimSet` and `rfs:hasClaim` are the
+  terms its Q3 leaves to this repository. Once this module is released, they are part of every claim
+  set's hashed content, and changing either changes every ClaimSetIRI (ADR 0002 D11). ADR 0006 is
+  still under review.
 - **The examples use placeholder IRIs.** ClaimIRIs and ClaimSetIRIs are computed by the claim
   service ([regen-network/claims#20](https://github.com/regen-network/claims/issues/20)), so the
   examples use labelled placeholders, as the other claim examples do.
