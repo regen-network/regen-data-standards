@@ -86,6 +86,35 @@ otherwise look like missing evidence or an unmet requirement. So the evaluator c
 read every selected record before running the queries and, if it cannot, reports an error naming
 the records, for a person to resolve, instead of running them.
 
+**Issuing the answer.** A check's answer is first a record of the evaluator's own, outside the
+schema, like every service record ([ADR 0001](adr/0001-claim-rdf-shape-and-provenance-boundaries.md),
+D4): it keeps every outcome, including a check that sends the requirement to a person and an error,
+and the records the queries ran on. Software that then issues the answer as an evaluation, with no
+person judging it, issues a `GenericRequirementEvaluation`:
+
+| Field | Value |
+| --- | --- |
+| `assertedBy` | The rid of the software version that ran the check. It takes responsibility only for the answer: that the check gave it on these records |
+| `hasTarget` | The Claim version the check ran on, and the versions of the other records it could read, such as the `Evidence` records describing the files the claim cites |
+| `appliesRequirement` | The requirement version |
+| `hasResult` | Satisfied gives `APPLICABLE` and `SATISFIED`. Not met and missing evidence both give `APPLICABLE` and `NOT_SATISFIED`, as `RequirementOutcome` defines it |
+| `rationale` | The check's explanation for its outcome, `unmetExplanation` or `missingEvidenceExplanation`, which says which of the two it was. The evaluator's own record keeps the outcome itself |
+| `evaluationMethod` | `rfs:AutomatedCheck` |
+| `wasGeneratedBy` | The Review the check ran in, if any |
+
+A check that sends the requirement to a person, and an error, are not judgments, so they give no
+evaluation. It is never a `RegistryRequirementEvaluation`, which records the judgment of a Registry
+review: whether the requirement is met, for the program, is the reviewer's own evaluation, which may
+rely on the generic one
+([evaluation-and-evidence.md](evaluation-and-evidence.md#requirementevaluation)).
+
+Whoever deploys the software describes each version in an `AgentClaim`, with `softwareVersion` and
+`isVersionOf`. Whoever started the check, a reviewer or an automation, is not recorded in the
+evaluation. The Review it was made in is not corrected to name the software in `wasAssociatedWith`:
+`assertedBy` specializes `prov:wasAttributedTo`, so under PROV the software is already an agent
+associated with the Review that generated the evaluation. The Review names who runs the review; each
+evaluation names who took part in it.
+
 **Query language.** An evaluator that does not support a check's `queryLanguage` does not run the
 check and reports an error. A service that admits requirement sets may refuse a set whose checks are
 in a language it cannot run, so the author finds out when submitting it rather than at the first
@@ -167,6 +196,8 @@ names the set version with `appliesRequirementSet`.
 | [`generic-requirement.jsonld`](../schema/examples/generic-requirement.jsonld) | The crediting term of the public C06 credit class, citing page 7 of its version 1.5.2, with an executable check, including a query that sends a period of twenty years or more, which may include a renewal, to a person |
 | [`requirement-set.jsonld`](../schema/examples/requirement-set.jsonld) | A version of an invented registration checklist implementing that credit class, listing that requirement |
 | [`review.jsonld`](../schema/examples/review.jsonld) | The registration review of project P-001, applying that version |
+| [`c06-mvp-claim.jsonld`](../schema/examples/c06-mvp-claim.jsonld) | A site claim that names the requirement as the one it answers (`addressesRequirement`) |
+| [`generic-requirement-evaluation.jsonld`](../schema/examples/generic-requirement-evaluation.jsonld) | The answer of the requirement's check on that claim, issued in that review by the claims service version that ran it, naming the claim and the `Evidence` records the check could read |
 | [`registry-requirement-evaluation.jsonld`](../schema/examples/registry-requirement-evaluation.jsonld) | An evaluation made in that review (`wasGeneratedBy`), applying the requirement |
 | `requirement.SCHEMA-INVALID-*.yaml`, `requirement-set.SCHEMA-INVALID-*.yaml`, `review.SCHEMA-INVALID-*.yaml` | A check without its query language, a human-review query without its explanation and the reverse, a set without requirements, a review without a requirement set |
 

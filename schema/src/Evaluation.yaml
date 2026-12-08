@@ -101,7 +101,8 @@ classes:
       - >-
         Implementation: abstract, like Evaluation, so its generated shape is
         open and a program can specialize it with fields of its own, as
-        RegistryRequirementEvaluation does.
+        RegistryRequirementEvaluation does. A requirement evaluation that
+        uses only the shared fields is a GenericRequirementEvaluation.
     slots:
       - scope
     slot_usage:
@@ -146,6 +147,34 @@ classes:
           slot_conditions:
             rationale:
               required: true
+
+  GenericRequirementEvaluation:
+    is_a: RequirementEvaluation
+    class_uri: rfs:GenericRequirementEvaluation
+    description: >-
+      A requirement evaluation that uses only the shared RequirementEvaluation
+      fields, for a judgment made under no program's review vocabulary, such
+      as the answer of a requirement's executable check, issued by the
+      software that ran it. It means no more than RequirementEvaluation: it
+      records no capacity of the issuer and does not speak for a program's
+      review. Software that issues a check's answer is its claimant, by the
+      rid of the version that ran, and takes responsibility only for the
+      answer: that the check gave it on the records named in hasTarget,
+      which anyone can confirm by running the check again. Whether the
+      requirement is met, for a program, is the program reviewer's own
+      evaluation.
+    comments:
+      - >-
+        Implementation: it exists as its own class so that such an evaluation
+        is validated with a closed shape, which the open RequirementEvaluation
+        base cannot give its direct instances.
+    slot_usage:
+      hasTarget:
+        description: >-
+          The exact versions of the records assessed. For a check's answer,
+          the Claim version the check ran on and the versions of the other
+          records it could read, such as the Evidence records describing the
+          files the claim cites, each by its IRI. Unordered set.
 
   EvidenceSupportEvaluation:
     is_a: Evaluation

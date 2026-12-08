@@ -88,9 +88,10 @@ It adds no field of its own: it has the base Claim fields (`claimStatement`, `as
 `hasSubject` narrowed to a claim set. The type says what the statement means.
 
 - **It names no requirements or governing documents.** A member names them itself only if its
-  claim type selects `addressesRequirement` or `governedBy`. In the example package, only the
-  `C06ProjectClaim` can: it names its credit class version with `governedBy`. No C06 claim type
-  selects `addressesRequirement`; only the nested `DeviationRequest` does.
+  claim type selects `addressesRequirement` or `governedBy`. Every C06 claim type selects
+  `addressesRequirement`, and `C06ProjectClaim` also selects `governedBy`. In the example package,
+  the project claim names its credit class version with `governedBy`, and the site claim names the
+  requirement it answers with `addressesRequirement`.
 - **It states what the claimants present, not that the set is enough.** A reviewer who judges
   whether the set meets a checklist makes an Evaluation with the same ClaimSetIRI in `hasTarget`,
   and names the requirements it applies with `appliesRequirement`, or the checklist version with
