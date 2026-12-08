@@ -3,8 +3,9 @@
 # ClaimSet-p-001-registration-package is its complete registration package.
 # The set is named by a labelled placeholder for its ClaimSetIRI, which is
 # computed from the ClaimSet record (regen-network/claims#1). The claim names
-# no requirements or credit class version: of the members, only the C06
-# project claim names its credit class version (governedBy). Whether the
+# no requirements or credit class version: of the members, the C06 project
+# claim names its credit class version (governedBy), and the C06 site claim
+# names the requirement it answers (addressesRequirement). Whether the
 # package meets a checklist is for a reviewer's Evaluation, which would name
 # the same ClaimSetIRI in hasTarget.
 # The package has a gap a reviewer would find: the site claim places site
