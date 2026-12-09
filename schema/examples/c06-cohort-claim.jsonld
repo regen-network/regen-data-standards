@@ -11,6 +11,7 @@
     "rft": "https://framework.regen.network/taxonomy/",
     "schema": "http://schema.org/",
     "skos": "http://www.w3.org/2004/02/skos/core#",
+    "time": "http://www.w3.org/2006/time#",
     "unit": "http://qudt.org/vocab/unit/",
     "@vocab": "https://framework.regen.network/schema/",
     "id": "@id",
@@ -169,6 +170,14 @@
       "@type": "@id",
       "@id": "governedBy"
     },
+    "hasBeginning": {
+      "@type": "@id",
+      "@id": "time:hasBeginning"
+    },
+    "hasEnd": {
+      "@type": "@id",
+      "@id": "time:hasEnd"
+    },
     "hasEvidenceCitation": {
       "@type": "@id",
       "@id": "hasEvidenceCitation"
@@ -189,6 +198,14 @@
     },
     "inLanguage": {
       "@id": "schema:inLanguage"
+    },
+    "inXSDDate": {
+      "@type": "xsd:date",
+      "@id": "time:inXSDDate"
+    },
+    "inXSDgYear": {
+      "@type": "xsd:gYear",
+      "@id": "time:inXSDgYear"
     },
     "isAggregateProject": {
       "@type": "xsd:boolean",
@@ -519,9 +536,6 @@
     "ContentDigest": {
       "@id": "ContentDigest"
     },
-    "DatePeriod": {
-      "@id": "DatePeriod"
-    },
     "DeviationRequest": {
       "@id": "DeviationRequest"
     },
@@ -554,6 +568,12 @@
     },
     "Organization": {
       "@id": "prov:Organization"
+    },
+    "Period": {
+      "@id": "Period"
+    },
+    "PeriodBoundary": {
+      "@id": "PeriodBoundary"
     },
     "Person": {
       "@id": "prov:Person"
@@ -597,7 +617,7 @@
   },
   "@type": "C06CohortClaim",
   "name": "Example project P-001, 2021 cohort periods",
-  "claimStatement": "The 2021 cohort of example project P-001 has a crediting period from 15 April 2021 to 14 April 2031 and a permanence period from 15 April 2031 to 14 April 2041.",
+  "claimStatement": "The 2021 cohort of example project P-001 has a crediting period from 2021 to 2031 and a permanence period from 2031 to 2041.",
   "assertedBy": [
     "https://framework.regen.network/agent/01M728VMAEGYMYR3W26QKJ4KXK"
   ],
@@ -609,14 +629,26 @@
     "project": "https://example.org/c06/project/P-001"
   },
   "creditingPeriod": {
-    "@type": "DatePeriod",
-    "startDate": "2021-04-15",
-    "endDate": "2031-04-14"
+    "@type": "Period",
+    "hasBeginning": {
+      "@type": "PeriodBoundary",
+      "inXSDgYear": "2021"
+    },
+    "hasEnd": {
+      "@type": "PeriodBoundary",
+      "inXSDgYear": "2031"
+    }
   },
   "permanencePeriod": {
-    "@type": "DatePeriod",
-    "startDate": "2031-04-15",
-    "endDate": "2041-04-14"
+    "@type": "Period",
+    "hasBeginning": {
+      "@type": "PeriodBoundary",
+      "inXSDgYear": "2031"
+    },
+    "hasEnd": {
+      "@type": "PeriodBoundary",
+      "inXSDgYear": "2041"
+    }
   },
   "hasEvidenceCitation": [
     {

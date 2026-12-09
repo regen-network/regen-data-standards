@@ -9,6 +9,7 @@ prefixes:
   qudt: http://qudt.org/schema/qudt/
   unit: http://qudt.org/vocab/unit/
   dcmitype: http://purl.org/dc/dcmitype/
+  time: http://www.w3.org/2006/time#
 imports:
   - linkml:types
   - core

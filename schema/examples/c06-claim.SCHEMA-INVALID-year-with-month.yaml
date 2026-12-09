@@ -1,0 +1,20 @@
+# expect: '2021-08' does not match '^[0-9]{4}$'
+# class: C06CohortClaim
+# A year is four digits and nothing else. A month without its day has no
+# field: give the year, and state the month in claimStatement.
+name: Example project P-001, 2021 cohort periods
+claimStatement: >-
+  The 2021 cohort of example project P-001 has a crediting period from 2021 to
+  2031.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAEGYMYR3W26QKJ4KXK
+assertedOn: "2026-02-20"
+hasSubject:
+  id: https://example.org/c06/cohort/P-001-2021
+  baselineYear: 2021
+  project: https://example.org/c06/project/P-001
+creditingPeriod:
+  hasBeginning:
+    inXSDgYear: "2021-08"
+  hasEnd:
+    inXSDgYear: "2031"
