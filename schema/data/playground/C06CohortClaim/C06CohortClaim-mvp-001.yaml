@@ -1,11 +1,12 @@
 # Synthetic example (example.org identifiers): a project developer's claim about
 # one enrolment cohort. The cohort's baseline year identifies it, so it is a
-# field of the Cohort subject; its periods are asserted here.
+# field of the Cohort subject; its periods are asserted here. The plan gives the
+# cohort's periods in years only, so the boundaries are years, not invented
+# dates (regen-network/claims#7).
 name: Example project P-001, 2021 cohort periods
 claimStatement: >-
-  The 2021 cohort of example project P-001 has a crediting period from 15 April
-  2021 to 14 April 2031 and a permanence period from 15 April 2031 to 14 April
-  2041.
+  The 2021 cohort of example project P-001 has a crediting period from 2021 to
+  2031 and a permanence period from 2031 to 2041.
 assertedBy:
   - https://framework.regen.network/agent/01M728VMAEGYMYR3W26QKJ4KXK
 assertedOn: "2026-02-20"
@@ -14,11 +15,15 @@ hasSubject:
   baselineYear: 2021
   project: https://example.org/c06/project/P-001
 creditingPeriod:
-  startDate: "2021-04-15"
-  endDate: "2031-04-14"
+  hasBeginning:
+    inXSDgYear: "2021"
+  hasEnd:
+    inXSDgYear: "2031"
 permanencePeriod:
-  startDate: "2031-04-15"
-  endDate: "2041-04-14"
+  hasBeginning:
+    inXSDgYear: "2031"
+  hasEnd:
+    inXSDgYear: "2041"
 hasEvidenceCitation:
   - source: regen:113c3me6ngiwmPw79cQooyuDXja2QfQxf1XWLcDLgc2STNDau9A7.pdf
     selector:

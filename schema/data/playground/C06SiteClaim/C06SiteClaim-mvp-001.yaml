@@ -20,8 +20,10 @@ hasSubject:
 siteProjectStartDate: "2022-03-15"
 startDateBasis: First baseline soil sampling
 creditingPeriod:
-  startDate: "2022-03-15"
-  endDate: "2032-03-14"
+  hasBeginning:
+    inXSDDate: "2022-03-15"
+  hasEnd:
+    inXSDDate: "2032-03-14"
 ecosystemTypes:
   - CROPLAND
 climateClass: Dfb

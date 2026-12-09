@@ -604,6 +604,24 @@ on the claims, because a later plan version or another party can assert them dif
 
 Ecosystem types and practices reuse the taxonomy's `EnvironmentType` and `ActivityType`.
 
+**Periods.** `creditingPeriod` and `permanencePeriod` are a `Period` with two boundaries, named with
+the [OWL-Time](https://www.w3.org/TR/owl-time/) properties `hasBeginning` (`time:hasBeginning`,
+required) and `hasEnd` (`time:hasEnd`). Each boundary gives its value at the precision of its
+source: a date (`inXSDDate`, `xsd:date`) when the source gives the day, or a year (`inXSDgYear`,
+`xsd:gYear`, four digits) when it gives only the year, as project plans often do for cohorts
+([claims#7](https://github.com/regen-network/claims/issues/7)). One period may mix the two, for
+example a start date and an end year. A boundary given as a date is included in the period. A
+boundary given as a year means a time in that year that the source does not state more precisely:
+it is neither 1 January nor 31 December, and a tool that needs a date must not choose one. A
+requirement that measures a period in days can decide only from dates, and sends a period given in
+years to a reviewer, as the
+[crediting-period example](../schema/data/playground/GenericRequirement/GenericRequirement-example-crediting-period.yaml)
+does. Each boundary gives exactly one value
+([neither](../schema/examples/c06-claim.SCHEMA-INVALID-boundary-without-value.yaml),
+[both](../schema/examples/c06-claim.SCHEMA-INVALID-boundary-date-and-year.yaml)), and a year has
+four digits and nothing else
+([example](../schema/examples/c06-claim.SCHEMA-INVALID-year-with-month.yaml)).
+
 **What is not a claim field.** A field holds a value the claimant states and a requirement checks.
 The following are therefore not fields:
 
@@ -634,8 +652,8 @@ validators.
 | Example | Shows |
 |---|---|
 | [`c06-mvp-claim.jsonld`](../schema/examples/c06-mvp-claim.jsonld) | A `C06SiteClaim`: base Claim fields, a `Site` subject with its identifying fields, C06 values, evidence as a document and datasets, and a citation of a plan page narrowed to a quotation |
-| [`c06-project-claim.jsonld`](../schema/examples/c06-project-claim.jsonld) | A `C06ProjectClaim` with the exact credit class, program guide and methodology versions it is governed by, periods, a requested deviation, and two citations of one plan |
-| [`c06-cohort-claim.jsonld`](../schema/examples/c06-cohort-claim.jsonld) | A `C06CohortClaim` |
+| [`c06-project-claim.jsonld`](../schema/examples/c06-project-claim.jsonld) | A `C06ProjectClaim` with the exact credit class, program guide and methodology versions it is governed by, crediting and permanence periods given as dates, a requested deviation, and two citations of one plan |
+| [`c06-cohort-claim.jsonld`](../schema/examples/c06-cohort-claim.jsonld) | A `C06CohortClaim` whose crediting and permanence periods are given as years, because the plan gives only years for its cohorts |
 | [`c06-plot-claim.jsonld`](../schema/examples/c06-plot-claim.jsonld) | A `C06PlotClaim` with a tenure basis, a land-use history and a GeoPackage feature, and the land register extract and land cover maps as evidence |
 | [`c06-project-claim-statement.jsonld`](../schema/examples/c06-project-claim-statement.jsonld) | A `C06ProjectClaim` whose assertion is its statement alone |
 | [`evidence.jsonld`](../schema/examples/evidence.jsonld) | An `Evidence` record, its own document: the description of a dataset file, named by its Raw IRI, with its hash, resolver and the IRI of the activity that generated it |
@@ -733,6 +751,7 @@ the source.
 | `Evidence` IRI with a fragment (`…pdf#page=16`), `Evidence.locator` | A record IRI minted by the claims service, and the file's Raw IRI without a fragment (`sourceFile`); the position is a selector on an `EvidenceCitation` (`hasEvidenceCitation`) |
 | `Evidence` IRI = the file's Raw IRI (earlier on #90 and #99) | The record has its own minted IRI and names the file in `sourceFile`; a citation's `source` and an `EvidenceSupportEvaluation`'s `hasTarget` name the file; a corrected description is a revision (`wasRevisionOf`) ([discussion](https://github.com/regen-network/claims/pull/63#discussion_r4525147938)) |
 | `Evidence.wasGeneratedBy` (an inlined `Activity`) | The IRI of an `Activity` record of its own: a `GenericActivity`, or a `Capture` for a captured copy. `Activity` is abstract |
+| `DatePeriod` with `startDate` and `endDate` (`schema:startDate`, `schema:endDate`, dates only), on `creditingPeriod` and `permanencePeriod` | `Period` with `hasBeginning` and `hasEnd` (`time:hasBeginning`, `time:hasEnd`), each a `PeriodBoundary` with `inXSDDate` or `inXSDgYear`, so a period can be given in years ([claims#7](https://github.com/regen-network/claims/issues/7)). `startDate: "2021-08-04"` becomes `hasBeginning: {inXSDDate: "2021-08-04"}`. `startDate` and `endDate` are unchanged on `Activity` and `Review` |
 
 ## Known limitations
 
@@ -745,6 +764,9 @@ the source.
   patterns ([linkml/linkml#2464](https://github.com/linkml/linkml/issues/2464)). SHACL itself can
   express them with `sh:or`. The other two conditional rules, evidence on a finding and a scope that
   names its subjects, are expressed as class and slot constraints, which both validators enforce.
+- **That a period boundary gives exactly one value is enforced by JSON Schema only.** It is a
+  LinkML rule on `PeriodBoundary`, which the generated SHACL does not express, as above. SHACL does
+  check each value's datatype, and that a year has four digits.
 - **Abstract classes are not rejected as entry points.** A document typed `Evaluation`,
   `RequirementEvaluation` or the `RegistryReviewEvaluation` mixin passes both generated validators (checked with LinkML 1.11.1), so a review
   judgment without its kind's verdict can only be caught by the service, as for a document typed
