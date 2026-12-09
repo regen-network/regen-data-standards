@@ -376,7 +376,7 @@
       }
     ]
   },
-  "assessmentScope": "Checks only the length of the crediting period a C06SiteClaim states, with both dates inclusive. It does not check that the cited plan states those dates, that the plan is authentic, or that a renewal was approved.",
+  "assessmentScope": "Checks only the length of the crediting period a C06SiteClaim states, with both dates inclusive. A period with a boundary given only as a year is left to a reviewer. It does not check that the cited plan states those dates, that the plan is authentic, or that a renewal was approved.",
   "acceptsEvidence": [
     {
       "@type": "EvidenceKind",
@@ -392,11 +392,11 @@
   "requirementCheck": {
     "@type": "RequirementCheck",
     "queryLanguage": "rfs:Sparql11Sep0002",
-    "evidenceAvailableQuery": "PREFIX rfs: <https://framework.regen.network/schema/>\nPREFIX schema: <http://schema.org/>\nPREFIX oa: <http://www.w3.org/ns/oa#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nASK {\n  GRAPH ?_claim_iri {\n    ?_claim_iri a rfs:C06SiteClaim ; rfs:creditingPeriod ?period ;\n      rfs:hasEvidenceCitation/oa:hasSource ?source .\n    ?period schema:startDate ?start ; schema:endDate ?end .\n    FILTER(isIRI(?source))\n    FILTER(datatype(?start) = xsd:date && datatype(?end) = xsd:date)\n  }\n}",
-    "needsHumanReviewQuery": "PREFIX rfs: <https://framework.regen.network/schema/>\nPREFIX schema: <http://schema.org/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nASK {\n  GRAPH ?_claim_iri {\n    ?_claim_iri rfs:creditingPeriod ?period .\n    ?period schema:startDate ?start ; schema:endDate ?end .\n  }\n  FILTER(!(?end < (?start + \"P20Y\"^^xsd:yearMonthDuration - \"P1D\"^^xsd:dayTimeDuration)))\n}",
-    "satisfiedQuery": "PREFIX rfs: <https://framework.regen.network/schema/>\nPREFIX schema: <http://schema.org/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nASK {\n  GRAPH ?_claim_iri {\n    ?_claim_iri rfs:creditingPeriod ?period .\n    ?period schema:startDate ?start ; schema:endDate ?end .\n  }\n  FILTER(?end = (?start + \"P10Y\"^^xsd:yearMonthDuration - \"P1D\"^^xsd:dayTimeDuration))\n}",
-    "missingEvidenceExplanation": "The claim states no complete crediting period with typed dates, or cites no source.",
-    "needsHumanReviewExplanation": "The stated period is at least twenty years, so it may include ten-year renewal periods; a reviewer must check that a renewal decision covers them.",
+    "evidenceAvailableQuery": "PREFIX rfs: <https://framework.regen.network/schema/>\nPREFIX oa: <http://www.w3.org/ns/oa#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nASK {\n  GRAPH ?_claim_iri {\n    ?_claim_iri a rfs:C06SiteClaim ; rfs:creditingPeriod ?period ;\n      rfs:hasEvidenceCitation/oa:hasSource ?source .\n    ?period time:hasBeginning/(time:inXSDDate|time:inXSDgYear) ?start ;\n      time:hasEnd/(time:inXSDDate|time:inXSDgYear) ?end .\n    FILTER(isIRI(?source))\n    FILTER(datatype(?start) IN (xsd:date, xsd:gYear)\n      && datatype(?end) IN (xsd:date, xsd:gYear))\n  }\n}",
+    "needsHumanReviewQuery": "PREFIX rfs: <https://framework.regen.network/schema/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nASK {\n  GRAPH ?_claim_iri {\n    ?_claim_iri rfs:creditingPeriod ?period .\n    {\n      ?period (time:hasBeginning|time:hasEnd)/time:inXSDgYear ?year .\n    } UNION {\n      ?period time:hasBeginning/time:inXSDDate ?start ;\n        time:hasEnd/time:inXSDDate ?end .\n      FILTER(!(?end < (?start + \"P20Y\"^^xsd:yearMonthDuration - \"P1D\"^^xsd:dayTimeDuration)))\n    }\n  }\n}",
+    "satisfiedQuery": "PREFIX rfs: <https://framework.regen.network/schema/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nASK {\n  GRAPH ?_claim_iri {\n    ?_claim_iri rfs:creditingPeriod ?period .\n    ?period time:hasBeginning/time:inXSDDate ?start ;\n      time:hasEnd/time:inXSDDate ?end .\n  }\n  FILTER(?end = (?start + \"P10Y\"^^xsd:yearMonthDuration - \"P1D\"^^xsd:dayTimeDuration))\n}",
+    "missingEvidenceExplanation": "The claim states no crediting period with both boundaries, each a typed date or year, or cites no source.",
+    "needsHumanReviewExplanation": "A boundary of the stated period is given only as a year, so its length cannot be measured to the day and a reviewer must check it against the cited plan; or the period is at least twenty years, so it may include ten-year renewal periods, and a reviewer must check that a renewal decision covers them.",
     "satisfiedExplanation": "The claim states a ten-year crediting period. This does not establish that the cited plan states it.",
     "unmetExplanation": "The stated period is not ten years, and too short to include a ten-year renewal period."
   }

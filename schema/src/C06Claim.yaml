@@ -15,6 +15,7 @@ prefixes:
   rft: https://framework.regen.network/taxonomy/
   schema: http://schema.org/
   unit: http://qudt.org/vocab/unit/
+  time: http://www.w3.org/2006/time#
 
 imports:
   - linkml:types
@@ -167,15 +168,72 @@ classes:
 
   # Inlined values
 
-  DatePeriod:
-    class_uri: rfs:DatePeriod
-    description: A period between two dates, both included.
+  Period:
+    class_uri: rfs:Period
+    description: >-
+      A period, from its beginning to its end. Each boundary is given at the
+      precision of its source: a date, or only a year. The two boundaries may
+      differ in precision, for example a start date and an end year.
     slots:
-      - startDate
-      - endDate
+      - hasBeginning
+      - hasEnd
     slot_usage:
-      startDate:
+      hasBeginning:
         required: true
+
+  PeriodBoundary:
+    class_uri: rfs:PeriodBoundary
+    description: >-
+      The beginning or the end of a period, an OWL-Time instant given by
+      exactly one of inXSDDate and inXSDgYear. A boundary given as a date is
+      included in the period. A boundary given as a year means a time in that
+      year that the source does not state more precisely: it is neither
+      1 January nor 31 December, and a tool that needs a date must not choose
+      one. Typed rfs:PeriodBoundary rather than time:Instant, so that its
+      closed shape does not apply to other OWL-Time instants in a shared graph
+      store; time:hasBeginning and time:hasEnd already make it a time:Instant.
+    slots:
+      - inXSDDate
+      - inXSDgYear
+    rules:
+      - description: >-
+          A boundary without a year is given as a date. Enforced by the
+          generated JSON Schema; the generated SHACL does not express LinkML
+          rules.
+        preconditions:
+          slot_conditions:
+            inXSDgYear:
+              value_presence: ABSENT
+        postconditions:
+          slot_conditions:
+            inXSDDate:
+              value_presence: PRESENT
+      - description: >-
+          The same requirement stated from the other side: without a date, a
+          boundary is given as a year. It adds no constraint, but a boundary
+          with no value is then reported for both fields, not only for
+          inXSDDate. Enforced by the generated JSON Schema; the generated
+          SHACL does not express LinkML rules.
+        preconditions:
+          slot_conditions:
+            inXSDDate:
+              value_presence: ABSENT
+        postconditions:
+          slot_conditions:
+            inXSDgYear:
+              value_presence: PRESENT
+      - description: >-
+          inXSDDate and inXSDgYear are exclusive: one boundary has one value,
+          at one precision. Enforced by the generated JSON Schema; the
+          generated SHACL does not express LinkML rules.
+        preconditions:
+          slot_conditions:
+            inXSDDate:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            inXSDgYear:
+              value_presence: ABSENT
 
   MethodologyUse:
     class_uri: rfs:MethodologyUse
@@ -318,16 +376,36 @@ slots:
     slot_uri: rfs:creditingPeriod
     description: >-
       The period during which credits can be issued for the subject. In an
-      aggregate project, cohorts and sites may have their own.
-    range: DatePeriod
+      aggregate project, cohorts and sites may have their own. Its boundaries
+      are dates or years, as the source gives them.
+    range: Period
     inlined: true
   permanencePeriod:
     slot_uri: rfs:permanencePeriod
     description: >-
       The period after the crediting period during which the carbon stored
-      must be maintained.
-    range: DatePeriod
+      must be maintained. Its boundaries are dates or years, as the source
+      gives them.
+    range: Period
     inlined: true
+  hasBeginning:
+    slot_uri: time:hasBeginning
+    description: Where the period begins.
+    range: PeriodBoundary
+    inlined: true
+  hasEnd:
+    slot_uri: time:hasEnd
+    description: Where the period ends.
+    range: PeriodBoundary
+    inlined: true
+  inXSDDate:
+    slot_uri: time:inXSDDate
+    description: The boundary as a date, when the source gives the day.
+    range: date
+  inXSDgYear:
+    slot_uri: time:inXSDgYear
+    description: The boundary as a year, when the source gives only the year.
+    range: year
   area:
     slot_uri: rfs:area
     description: Area, as a QUDT quantity value.
@@ -397,6 +475,16 @@ slots:
       Whether the plot was converted from forest land, wetland or another
       natural ecosystem in the ten years before its site's project start date.
     range: boolean
+
+types:
+  year:
+    typeof: string
+    uri: xsd:gYear
+    description: >-
+      A calendar year, an xsd:gYear written as four digits with no time zone,
+      for example 2021. RDF literals are compared by their exact text, so one
+      spelling is allowed, as for timestamps.
+    pattern: "^[0-9]{4}$"
 
 enums:
   MethodologyRole:
