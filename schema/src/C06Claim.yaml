@@ -23,6 +23,7 @@ imports:
   - Claim
   - ClaimSubject
   - ClaimVocabulary
+  - Period
 
 default_prefix: rfs
 default_range: string
@@ -171,16 +172,6 @@ classes:
 
   # Inlined values
 
-  DatePeriod:
-    class_uri: rfs:DatePeriod
-    description: A period between two dates, both included.
-    slots:
-      - startDate
-      - endDate
-    slot_usage:
-      startDate:
-        required: true
-
   MethodologyUse:
     class_uri: rfs:MethodologyUse
     description: A methodology version the project applies, and for what.
@@ -322,15 +313,17 @@ slots:
     slot_uri: rfs:creditingPeriod
     description: >-
       The period during which credits can be issued for the subject. In an
-      aggregate project, cohorts and sites may have their own.
-    range: DatePeriod
+      aggregate project, cohorts and sites may have their own. Its boundaries
+      are dates or years, as the source gives them.
+    range: Period
     inlined: true
   permanencePeriod:
     slot_uri: rfs:permanencePeriod
     description: >-
       The period after the crediting period during which the carbon stored
-      must be maintained.
-    range: DatePeriod
+      must be maintained. Its boundaries are dates or years, as the source
+      gives them.
+    range: Period
     inlined: true
   area:
     slot_uri: rfs:area

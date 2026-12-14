@@ -27,11 +27,15 @@ aggregateStartDate: "2020-03-01"
 startDateBasis: First baseline soil sampling
 adoptionDate: "2020-03-01"
 creditingPeriod:
-  startDate: "2020-03-01"
-  endDate: "2034-02-28"
+  hasBeginning:
+    inXSDDate: "2020-03-01"
+  hasEnd:
+    inXSDDate: "2034-02-28"
 permanencePeriod:
-  startDate: "2030-03-01"
-  endDate: "2044-02-28"
+  hasBeginning:
+    inXSDDate: "2030-03-01"
+  hasEnd:
+    inXSDDate: "2044-02-28"
 requestedDeviations:
   - addressesRequirement:
       - https://example.org/rule-set/credit-class-c06/registration-checklist/2026-05/ML-020

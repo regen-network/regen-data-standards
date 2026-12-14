@@ -202,6 +202,9 @@ classes:
 - Declare set or sequence semantics on every new multivalued slot.
 - Put the period of a domain activity on the activity class, with `prov:startedAtTime` and
   `prov:endedAtTime` for timestamps or date-typed terms such as `schema:startDate` for dates.
+- For a period a claim states, such as a crediting period, use `Period` from
+  [`Period.yaml`](../schema/src/Period.yaml): each boundary is a date or only a year, as the source
+  gives it.
 - A claim type that answers requirements selects `addressesRequirement` from `ClaimVocabulary`, as
   `GenericClaim` and the C06 claim types do: a repeatable reference to exact requirement versions,
   recording the claimant's intent without implying the requirement applies or is met (an evaluation
