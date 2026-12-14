@@ -95,10 +95,10 @@ person judging it, issues a `GenericRequirementEvaluation`:
 | Field | Value |
 | --- | --- |
 | `assertedBy` | The rid of the software version that ran the check. It takes responsibility only for the answer: that the check gave it on these records |
-| `hasTarget` | The Claim version the check ran on, and the versions of the other records it could read, such as the `Evidence` records describing the files the claim cites |
+| `hasTarget` | The Claim version the check ran on, and the versions of the other records it could read, such as the `Evidence` records describing the files the claim cites. Naming an `Evidence` record does not mean the check read the file it describes, or even queried the record: the requirement's `assessmentScope` says what the answer establishes |
 | `appliesRequirement` | The requirement version |
-| `hasResult` | Satisfied gives `APPLICABLE` and `SATISFIED`. Not met and missing evidence both give `APPLICABLE` and `NOT_SATISFIED`, as `RequirementOutcome` defines it |
-| `rationale` | The check's explanation for its outcome, `unmetExplanation` or `missingEvidenceExplanation`, which says which of the two it was. The evaluator's own record keeps the outcome itself |
+| `hasResult` | Satisfied gives `APPLICABLE` and `SATISFIED`. Not met and missing evidence both give `APPLICABLE` and `NOT_SATISFIED`, as `RequirementOutcome` defines it. `APPLICABLE` means only that the requirement was selected for the claim and checked. Whether it applies to the project is the reviewer's call |
+| `rationale` | The check's explanation for its outcome: `satisfiedExplanation`, `unmetExplanation` or `missingEvidenceExplanation`. For `NOT_SATISFIED`, it says which of the last two it was. The evaluator's own record keeps the outcome itself |
 | `evaluationMethod` | `rfs:AutomatedCheck` |
 | `wasGeneratedBy` | The Review the check ran in, if any |
 
@@ -111,9 +111,7 @@ rely on the generic one
 Whoever deploys the software describes each version in an `AgentClaim`, with `softwareVersion` and
 `isVersionOf`. Whoever started the check, a reviewer or an automation, is not recorded in the
 evaluation. The Review it was made in is not corrected to name the software in `wasAssociatedWith`:
-`assertedBy` specializes `prov:wasAttributedTo`, so under PROV the software is already an agent
-associated with the Review that generated the evaluation. The Review names who runs the review; each
-evaluation names who took part in it.
+the Review names who runs the review, and each evaluation names who took part in it.
 
 **Query language.** An evaluator that does not support a check's `queryLanguage` does not run the
 check and reports an error. A service that admits requirement sets may refuse a set whose checks are

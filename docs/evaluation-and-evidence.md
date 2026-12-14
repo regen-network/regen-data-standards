@@ -587,7 +587,10 @@ Two relations reference requirements, from the two sides:
   the requirement applies nor that it is met; it tells a reviewer which requirements to evaluate the
   claim against. It is not on the base Claim, so that agent claims and evaluations do not have it: a
   claim type selects it, as `GenericClaim` and the C06 claim types do (optional), and as
-  `DeviationRequest` does for the requirements a deviation replaces (required).
+  `DeviationRequest` does for the requirements a deviation replaces (required). An author finds a
+  requirement's IRI in the requirement set version the claim answers to, by the requirement's
+  `identifier`, such as SL-005. A claim written before that version exists leaves the field out;
+  adding it later makes a new Claim version.
 
 ## C06 claims
 
