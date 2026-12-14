@@ -3,6 +3,11 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rfs: <https://framework.regen.network/schema/> .
 
+rfs:AgentClaim rdfs:subClassOf rfs:Claim .
+
+rfs:AgentSubject rdfs:subClassOf prov:Agent,
+        rfs:ClaimSubject .
+
 rfs:BT01ProjectInfo rdfs:subClassOf rfs:CreditProjectInfo .
 
 rfs:C01ProjectInfo rdfs:subClassOf rfs:CreditProjectInfo .
@@ -25,9 +30,15 @@ rfs:ClaimConsistencyEvaluation rdfs:subClassOf rfs:Evaluation .
 
 rfs:ClaimConsistencyResult rdfs:subClassOf rfs:EvaluationResult .
 
+rfs:ClaimSet rdfs:subClassOf prov:Collection .
+
+rfs:ClaimSetCompletenessClaim rdfs:subClassOf rfs:Claim .
+
+rfs:ClaimSetSubject rdfs:subClassOf rfs:ClaimSubject .
+
 rfs:Cohort rdfs:subClassOf rfs:ClaimSubject .
 
-rfs:Entity rdfs:subClassOf prov:Agent .
+rfs:Community rdfs:subClassOf rfs:Agent .
 
 rfs:Evidence rdfs:subClassOf prov:Entity .
 
@@ -45,6 +56,10 @@ rfs:GenericEvaluation rdfs:subClassOf rfs:Evaluation .
 
 rfs:GenericEvaluationResult rdfs:subClassOf rfs:EvaluationResult .
 
+rfs:GenericRequirement rdfs:subClassOf rfs:Requirement .
+
+rfs:GenericRequirementEvaluation rdfs:subClassOf rfs:RequirementEvaluation .
+
 rfs:Plot rdfs:subClassOf rfs:ClaimSubject .
 
 rfs:Project rdfs:subClassOf rfs:ClaimSubject .
@@ -60,6 +75,10 @@ rfs:RegistryRequirementEvaluation rdfs:subClassOf rfs:RegistryReviewEvaluation,
 
 rfs:RequirementAssessmentResult rdfs:subClassOf rfs:EvaluationResult .
 
+rfs:RequirementSet rdfs:subClassOf prov:Entity .
+
+rfs:Review rdfs:subClassOf rfs:Activity .
+
 rfs:Site rdfs:subClassOf rfs:ClaimSubject .
 
 rfs:VerificationOpinionResult rdfs:subClassOf rfs:EvaluationResult .
@@ -70,7 +89,15 @@ rfs:assertedBy rdfs:subPropertyOf prov:wasAttributedTo .
 
 rfs:claimStatement rdfs:subPropertyOf <http://schema.org/description> .
 
+rfs:hasClaim rdfs:subPropertyOf prov:hadMember .
+
 rfs:reliesOn rdfs:subPropertyOf dcterms:references .
+
+rfs:requirementStatement rdfs:subPropertyOf <http://schema.org/description> .
+
+rfs:Agent rdfs:subClassOf prov:Agent .
+
+rfs:Requirement rdfs:subClassOf prov:Entity .
 
 rfs:RequirementEvaluation rdfs:subClassOf rfs:Evaluation .
 
@@ -78,7 +105,7 @@ rfs:Activity rdfs:subClassOf prov:Activity .
 
 rfs:CreditProjectInfo rdfs:subClassOf rfs:ProjectInfo .
 
-rfs:Claim rdfs:subClassOf prov:Entity .
-
 rfs:Evaluation rdfs:subClassOf rfs:Claim .
+
+rfs:Claim rdfs:subClassOf prov:Entity .
 

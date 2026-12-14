@@ -12,8 +12,7 @@ claimStatement: >-
   and has a ten-year crediting period. It is cropland under no-till and cover
   cropping, with activity records from 2019.
 assertedBy:
-  - name: Example Soil Carbon Developer
-    type: ORGANIZATION
+  - https://framework.regen.network/agent/01M728VMAEGYMYR3W26QKJ4KXK
 assertedOn: "2026-07-10"
 hasSubject:
   id: https://example.org/c06/site/S-001
@@ -24,8 +23,10 @@ hasSubject:
 siteProjectStartDate: "2022-03-15"
 startDateBasis: First baseline soil sampling
 creditingPeriod:
-  startDate: "2022-03-15"
-  endDate: "2032-03-14"
+  hasBeginning:
+    inXSDDate: "2022-03-15"
+  hasEnd:
+    inXSDDate: "2032-03-14"
 ecosystemTypes:
   - CROPLAND
 climateClass: Dfb
@@ -37,6 +38,8 @@ primaryLandUse: CROPLAND
 monitoringSampleDates:
   - "2022-03-15"
   - "2024-04-02"
+addressesRequirement:
+  - https://example.org/placeholder/requirement-iri/example-registration-cp-1
 hasEvidenceCitation:
   - source: regen:113KtGPfjqcywXAFqgV5oL69iTPJpYrQhAENjaCmbZ88iigoMCea.pdf
     selector:

@@ -10,13 +10,19 @@
     "prov": "http://www.w3.org/ns/prov#",
     "qudt": "http://qudt.org/schema/qudt/",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rfa": "https://framework.regen.network/agent/",
     "rfs": "https://framework.regen.network/schema/",
     "rft": "https://framework.regen.network/taxonomy/",
     "schema": "http://schema.org/",
     "sdgs": "https://sdgs.un.org/goals/",
     "skos": "http://www.w3.org/2004/02/skos/core#",
+    "time": "http://www.w3.org/2006/time#",
     "unit": "http://qudt.org/vocab/unit/",
     "@vocab": "https://framework.regen.network/schema/",
+    "acceptsEvidence": {
+      "@type": "@id",
+      "@id": "acceptsEvidence"
+    },
     "id": "@id",
     "addressesRequirement": {
       "@type": "@id",
@@ -25,6 +31,17 @@
     "adoptionDate": {
       "@type": "xsd:date",
       "@id": "adoptionDate"
+    },
+    "rid": "@id",
+    "agentKind": {
+      "@id": "rfs:agentKind",
+      "@type": "@vocab",
+      "@context": {
+        "PERSON": "prov:Person",
+        "ORGANIZATION": "prov:Organization",
+        "SOFTWARE_AGENT": "prov:SoftwareAgent",
+        "COMMUNITY": "rfs:Community"
+      }
     },
     "aggregateStartDate": {
       "@type": "xsd:date",
@@ -69,6 +86,9 @@
     "assessedAgainst": {
       "@type": "@id",
       "@id": "assessedAgainst"
+    },
+    "assessmentScope": {
+      "@id": "assessmentScope"
     },
     "asWKT": {
       "@id": "geo:asWKT"
@@ -318,6 +338,10 @@
     "description": {
       "@id": "schema:description"
     },
+    "did": {
+      "@type": "@id",
+      "@id": "did"
+    },
     "ecosystemTypes": {
       "@id": "rfs:ecosystemTypes",
       "@type": "@vocab",
@@ -367,21 +391,15 @@
       "@type": "xsd:dateTime",
       "@id": "prov:endedAtTime"
     },
-    "type": {
-      "@id": "type",
-      "@type": "@vocab",
-      "@context": {
-        "INDIVIDUAL": "rfs:Individual",
-        "ORGANIZATION": "rfs:Organization",
-        "COMMUNITY": "rfs:Community"
-      }
-    },
     "evaluationMethod": {
       "@type": "@id",
       "@id": "evaluationMethod"
     },
     "evaluationMethodDescription": {
       "@id": "evaluationMethodDescription"
+    },
+    "evidenceAvailableQuery": {
+      "@id": "evidenceAvailableQuery"
     },
     "evidenceSufficiency": {
       "@id": "rfs:evidenceSufficiency",
@@ -429,6 +447,14 @@
       "@type": "@id",
       "@id": "governedBy"
     },
+    "hadMember": {
+      "@type": "@id",
+      "@id": "prov:hadMember"
+    },
+    "hasBeginning": {
+      "@type": "@id",
+      "@id": "time:hasBeginning"
+    },
     "hasBoundingBox": {
       "@type": "@id",
       "@id": "geo:hasBoundingBox"
@@ -436,6 +462,14 @@
     "hasCentroid": {
       "@type": "@id",
       "@id": "geo:hasCentroid"
+    },
+    "hasClaim": {
+      "@type": "@id",
+      "@id": "hasClaim"
+    },
+    "hasEnd": {
+      "@type": "@id",
+      "@id": "time:hasEnd"
     },
     "hasEvidenceCitation": {
       "@type": "@id",
@@ -448,6 +482,10 @@
     "hasReferenceId": {
       "@type": "@id",
       "@id": "hasReferenceId"
+    },
+    "hasRequirement": {
+      "@type": "@id",
+      "@id": "hasRequirement"
     },
     "hasResult": {
       "@type": "@id",
@@ -519,6 +557,14 @@
     "inLanguage": {
       "@id": "schema:inLanguage"
     },
+    "inXSDDate": {
+      "@type": "xsd:date",
+      "@id": "time:inXSDDate"
+    },
+    "inXSDgYear": {
+      "@type": "xsd:gYear",
+      "@id": "time:inXSDgYear"
+    },
     "isAggregateProject": {
       "@type": "xsd:boolean",
       "@id": "isAggregateProject"
@@ -536,6 +582,10 @@
         "CREDIT_CLASS_ADMIN": "rfs:CreditClassAdmin",
         "OTHER": "rfs:OtherIssuerRole"
       }
+    },
+    "isVersionOf": {
+      "@type": "@id",
+      "@id": "dcterms:isVersionOf"
     },
     "justification": {
       "@id": "justification"
@@ -614,12 +664,21 @@
         "VERIFICATION": "rfs:VerificationMilestone"
       }
     },
+    "missingEvidenceExplanation": {
+      "@id": "missingEvidenceExplanation"
+    },
     "monitoringIntervalJustification": {
       "@id": "monitoringIntervalJustification"
     },
     "monitoringSampleDates": {
       "@type": "xsd:date",
       "@id": "monitoringSampleDates"
+    },
+    "needsHumanReviewExplanation": {
+      "@id": "needsHumanReviewExplanation"
+    },
+    "needsHumanReviewQuery": {
+      "@id": "needsHumanReviewQuery"
     },
     "outcome": {
       "@type": "@id",
@@ -872,6 +931,10 @@
       "@type": "xsd:float",
       "@id": "qudt:value"
     },
+    "queryLanguage": {
+      "@type": "@id",
+      "@id": "queryLanguage"
+    },
     "rationale": {
       "@id": "rationale"
     },
@@ -896,13 +959,34 @@
     "replacedParameters": {
       "@id": "replacedParameters"
     },
+    "replaces": {
+      "@type": "@id",
+      "@id": "dcterms:replaces"
+    },
     "requestedDeviations": {
       "@type": "@id",
       "@id": "requestedDeviations"
     },
+    "requirementCheck": {
+      "@type": "@id",
+      "@id": "requirementCheck"
+    },
+    "requirementSource": {
+      "@type": "@id",
+      "@id": "requirementSource"
+    },
+    "requirementStatement": {
+      "@id": "requirementStatement"
+    },
     "resolver": {
       "@type": "@id",
       "@id": "resolver"
+    },
+    "satisfiedExplanation": {
+      "@id": "satisfiedExplanation"
+    },
+    "satisfiedQuery": {
+      "@id": "satisfiedQuery"
     },
     "scope": {
       "@type": "@id",
@@ -927,12 +1011,19 @@
       "@type": "xsd:date",
       "@id": "siteProjectStartDate"
     },
+    "softwareVersion": {
+      "@id": "schema:softwareVersion"
+    },
     "soilGroup": {
       "@id": "soilGroup"
     },
     "source": {
       "@type": "@id",
       "@id": "oa:hasSource"
+    },
+    "sourceFile": {
+      "@type": "@id",
+      "@id": "sourceFile"
     },
     "sourceType": {
       "@id": "dcterms:type",
@@ -975,6 +1066,13 @@
         "OTHER": "rfs:OtherTenure"
       }
     },
+    "type": {
+      "@type": "@id",
+      "@id": "rdf:type"
+    },
+    "unmetExplanation": {
+      "@id": "unmetExplanation"
+    },
     "url": {
       "@type": "@id",
       "@id": "schema:url"
@@ -1007,6 +1105,15 @@
     },
     "Activity": {
       "@id": "Activity"
+    },
+    "Agent": {
+      "@id": "Agent"
+    },
+    "AgentClaim": {
+      "@id": "AgentClaim"
+    },
+    "AgentSubject": {
+      "@id": "AgentSubject"
     },
     "Any": {
       "@id": "linkml:Any"
@@ -1060,11 +1167,23 @@
         }
       }
     },
+    "ClaimSet": {
+      "@id": "ClaimSet"
+    },
+    "ClaimSetCompletenessClaim": {
+      "@id": "ClaimSetCompletenessClaim"
+    },
+    "ClaimSetSubject": {
+      "@id": "ClaimSetSubject"
+    },
     "ClaimSubject": {
       "@id": "ClaimSubject"
     },
     "Cohort": {
       "@id": "Cohort"
+    },
+    "Community": {
+      "@id": "Community"
     },
     "Condition": {
       "@id": "Condition"
@@ -1084,14 +1203,8 @@
     "CreditProtocol": {
       "@id": "CreditProtocol"
     },
-    "DatePeriod": {
-      "@id": "DatePeriod"
-    },
     "DeviationRequest": {
       "@id": "DeviationRequest"
-    },
-    "Entity": {
-      "@id": "Entity"
     },
     "Evaluation": {
       "@id": "Evaluation"
@@ -1100,10 +1213,19 @@
       "@id": "EvaluationResult"
     },
     "Evidence": {
-      "@id": "Evidence"
+      "@id": "Evidence",
+      "@context": {
+        "wasRevisionOf": {
+          "@id": "prov:wasRevisionOf",
+          "@type": "@id"
+        }
+      }
     },
     "EvidenceCitation": {
       "@id": "EvidenceCitation"
+    },
+    "EvidenceKind": {
+      "@id": "EvidenceKind"
     },
     "EvidenceSupportEvaluation": {
       "@id": "EvidenceSupportEvaluation"
@@ -1170,6 +1292,12 @@
         }
       }
     },
+    "GenericRequirement": {
+      "@id": "GenericRequirement"
+    },
+    "GenericRequirementEvaluation": {
+      "@id": "GenericRequirementEvaluation"
+    },
     "Geometry": {
       "@id": "geo:Geometry"
     },
@@ -1188,6 +1316,18 @@
     "MethodologyUse": {
       "@id": "MethodologyUse"
     },
+    "Organization": {
+      "@id": "prov:Organization"
+    },
+    "Period": {
+      "@id": "Period"
+    },
+    "PeriodBoundary": {
+      "@id": "PeriodBoundary"
+    },
+    "Person": {
+      "@id": "prov:Person"
+    },
     "Plot": {
       "@id": "Plot"
     },
@@ -1205,6 +1345,9 @@
     },
     "ProvAgent": {
       "@id": "prov:Agent"
+    },
+    "ProvCollection": {
+      "@id": "prov:Collection"
     },
     "ProvEntity": {
       "@id": "prov:Entity"
@@ -1235,6 +1378,9 @@
     "RegistryReviewEvaluation": {
       "@id": "RegistryReviewEvaluation"
     },
+    "Requirement": {
+      "@id": "Requirement"
+    },
     "RequirementAssessmentResult": {
       "@id": "RequirementAssessmentResult",
       "@context": {
@@ -1249,8 +1395,17 @@
         }
       }
     },
+    "RequirementCheck": {
+      "@id": "RequirementCheck"
+    },
     "RequirementEvaluation": {
       "@id": "RequirementEvaluation"
+    },
+    "RequirementSet": {
+      "@id": "RequirementSet"
+    },
+    "Review": {
+      "@id": "Review"
     },
     "Scope": {
       "@id": "Scope"
@@ -1260,6 +1415,9 @@
     },
     "Site": {
       "@id": "Site"
+    },
+    "SoftwareAgent": {
+      "@id": "prov:SoftwareAgent"
     },
     "TextQuoteSelector": {
       "@id": "oa:TextQuoteSelector"
@@ -1286,11 +1444,7 @@
   "name": "Registry confirmation of the cohort-based crediting structure",
   "claimStatement": "The rolling cohort-based crediting and permanence structure described in the project plan satisfies the credit class's crediting term for the cohorts enrolled from 2020 to 2023, subject to the scope below.",
   "assertedBy": [
-    {
-      "@type": "Entity",
-      "name": "Example Registry",
-      "type": "ORGANIZATION"
-    }
+    "https://framework.regen.network/agent/01M728VMAQ59C7Q56CQCTCXX2S"
   ],
   "assertedOn": "2026-03-12",
   "hasSubject": {
@@ -1305,11 +1459,12 @@
     "https://example.org/placeholder/claim-iri/developer-enrolment-cutoff"
   ],
   "governedBy": [
-    "https://example.org/rule-set/credit-class-c06/1.5.2"
+    "regen:113UTi1u87QLrE9cxVua6RvK9Jcku8qtr7dAD2A4VQwpiP8X2mkV.pdf"
   ],
   "appliesRequirement": [
-    "https://example.org/rule-set/credit-class-c06/registration-checklist/2026-05/crediting-term"
+    "https://example.org/placeholder/requirement-iri/example-registration-cp-1"
   ],
+  "wasGeneratedBy": "https://example.org/c06/project/P-001/review/registration",
   "hasResult": {
     "@type": "RequirementAssessmentResult",
     "applicability": "APPLICABLE",

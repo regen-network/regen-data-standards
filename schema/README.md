@@ -49,7 +49,7 @@ for the version `src/schema.yaml` declares (`version:`). Each version is in `ver
 | `linkml.yaml` | `gen-linkml --mergeimports` | The schema with every import merged, including `linkml:types`, so generation and validation need no import lookups |
 | `hierarchy.ttl` | `scripts/gen-hierarchy.py`, serialized canonically | `rdfs:subClassOf` and `rdfs:subPropertyOf` triples of the `rfs:` classes and slots. Load it with the data: instances carry only their most specific class, and with it the open `Claim` and `Evaluation` shapes apply to every claim type and kind of evaluation |
 | `examples/` | Copies of `examples/*.jsonld` with this version's context | Valid examples, and invalid ones the manifest says what they violate |
-| `records/` | Copies of `examples/records/*.jsonld` with this version's context | The records the examples cite by IRI, one file per class, each one JSON-LD `@graph`: `evidence.jsonld` holds every `Evidence` record, `generic-activity.jsonld` and `capture.jsonld` the activity records those name |
+| `records/` | Copies of `examples/records/*.jsonld` with this version's context | The records the examples name by IRI, one file per class, each one JSON-LD `@graph`: `evidence.jsonld` holds every `Evidence` record, `generic-activity.jsonld` and `capture.jsonld` the activity records those name, and `review.jsonld` the `Review`s that evaluations name |
 
 [`versions/manifest.json`](versions/manifest.json) maps each version to:
 
@@ -61,8 +61,9 @@ for the version `src/schema.yaml` declares (`version:`). Each version is in `ver
   `rdflib` (which serializes `shacl.ttl`) and `PyYAML` (which writes `linkml.yaml`), all pinned in
   `requirements.txt`;
 - `files`: each artifact's path and SHA-256, and the JSON Schema's `$id`;
-- `entryPoints`: every concrete class that specializes `Claim`, and `Evidence`, `GenericActivity`
-  and `Capture`, whose records are documents of their own, each with its class IRI, JSON Schema location and SHACL shape;
+- `entryPoints`: every concrete class that specializes `Claim`, and `Evidence`, `GenericActivity`,
+  `Capture`, `Review`, `GenericRequirement`, `RequirementSet` and `ClaimSet`, whose records are
+  documents of their own, each with its class IRI, JSON Schema location and SHACL shape;
 - `examples`: each example's entry point, whether it is valid, and, if not, the only slots it may
   violate;
 - `records`: each records file, the class of its records and its SHA-256.
@@ -71,8 +72,16 @@ for the version `src/schema.yaml` declares (`version:`). Each version is in `ver
 Evaluation, Evidence and C06 claim modules
 ([#85](https://github.com/regen-network/regen-data-standards/pull/85),
 [#87](https://github.com/regen-network/regen-data-standards/pull/87),
-[#90](https://github.com/regen-network/regen-data-standards/pull/90)) and the existing credit class
-and project modules.
+[#90](https://github.com/regen-network/regen-data-standards/pull/90)), `Capture`
+([#99](https://github.com/regen-network/regen-data-standards/pull/99)), `Agent` and `AgentClaim`
+([#101](https://github.com/regen-network/regen-data-standards/pull/101),
+[#58](https://github.com/regen-network/regen-data-standards/pull/58)), revisable `Evidence` records
+([#111](https://github.com/regen-network/regen-data-standards/pull/111)), `Requirement`,
+`RequirementSet` and `Review` ([#109](https://github.com/regen-network/regen-data-standards/pull/109)),
+`ClaimSet` ([#110](https://github.com/regen-network/regen-data-standards/pull/110)),
+`GenericRequirementEvaluation` ([#113](https://github.com/regen-network/regen-data-standards/pull/113)),
+periods given as years ([#114](https://github.com/regen-network/regen-data-standards/pull/114)), and
+the existing credit class and project modules.
 
 ### Commands
 
@@ -96,10 +105,12 @@ make check-claim-examples    # check the examples and invalid documents with the
 - every example of every version is accepted by both validators, or, if invalid, rejected by both
   and only on the slots the manifest names. SHACL checks each example as a graph store holds it:
   with the version's `hierarchy.ttl` and the `records/` it can reference, as `claim-examples.py`
-  does: a Claim or Evaluation with every record, an `Evidence` record with the `Activity` records,
-  and an `Activity` record with the other `Activity` records, since a correction names the record
-  it `replaces`. A record is not merged with its own stored copy, which would carry its blank nodes
-  (an `Evidence` digest, an `Activity` operator) twice. Every record is checked the same way.
+  does: an `AgentClaim` with no record, since the agents it names are rids; an `Activity` record
+  with the other `Activity` records, since a correction names the record it `replaces`; an
+  `Evidence` record with the `Activity` records and the other `Evidence` records, since a revision
+  names the record it revises (`wasRevisionOf`); and any other document with every record. A record
+  is not merged with its own stored copy, which would carry its blank nodes (an `Evidence` digest,
+  an `Activity` operator) twice. Every record is checked the same way.
   `c06-mvp-claim-domain-invalid.jsonld` has the base Claim fields of `c06-mvp-claim.jsonld` and
   fails only the C06 constraint on `practices`;
 - for the current version, `src/` is the recorded source and regenerating every artifact gives the
@@ -132,11 +143,13 @@ did not come from.
 The entry point is the class of the document's root node (its `@type`). Validate:
 
 - with SHACL: the RDF graph of the JSON-LD document, parsed with the version's context, against
-  `shacl.ttl`, together with `hierarchy.ttl` and the records the document cites by IRI: the
-  `Evidence` records named by the `source` of each `hasEvidenceCitation`, and the `Activity`
-  records named by an `Evidence` record's `wasGeneratedBy`. The shapes require each cited IRI to be
-  an `rfs:Evidence` or an `rfs:Activity`; an activity record's type is a kind of `Activity`, which
-  only the hierarchy makes it. An `Activity` record is validated on its own. Keep lexical forms as written: `assertedAt` must keep its `Z`;
+  `shacl.ttl`, together with `hierarchy.ttl` and the records the document names by IRI: the
+  `Activity` an `Evidence` record or an evaluation names in `wasGeneratedBy` (for an evaluation,
+  its `Review`), the `Evidence` record a revision names in `wasRevisionOf`, and the `Activity` a
+  correction `replaces`. The shapes require each of these IRIs to be an `rfs:Evidence` or an
+  `rfs:Activity`; an activity record's type is a kind of `Activity`, which only the hierarchy makes
+  it. A citation names a file by its Raw IRI (`source`), not a record, so it needs no record. Keep
+  lexical forms as written: `assertedAt` must keep its `Z`;
 - with JSON Schema: the document's LinkML data form against `json-schema.json#/$defs/<class>`:
   the document with its JSON-LD keywords (`@context`, `@type`) removed, except that a selector's
   `@type` is written back as its `selectorType` (`"FragmentSelector"` becomes
@@ -180,15 +193,21 @@ LinkML 1.11.1, checked with pyshacl 0.40.1:
   - nested objects need an explicit `@type`, which `scripts/claim-examples.py` adds when it builds a
     document.
 - **Class `rules` are not translated to SHACL** ([linkml/linkml#2464](https://github.com/linkml/linkml/issues/2464)),
-  so a constraint written as a rule is enforced by the JSON Schema only. This schema has ten:
+  so a constraint written as a rule is enforced by the JSON Schema only. This schema has nineteen:
   - `Claim`: one of `assertedAt` and `assertedOn` is present (two rules), and not both;
+  - `SoftwareAgent` and `AgentClaim`: one that has a `softwareVersion` names the software it
+    `isVersionOf`, and one that names it has a `softwareVersion` (two rules each);
   - `RequirementEvaluation`: a result whose `outcome` is `UNDETERMINED` or `NOT_SATISFIED` comes
     with a `rationale` (two rules);
   - `EvidenceSupportEvaluation`: a result whose `outcome` is `CHALLENGES` comes with a `rationale`;
   - `RequirementAssessmentResult`: one whose `applicability` is `APPLICABLE` has an `outcome`, and
     one that is `NOT_APPLICABLE` has none;
   - `EvidenceSupportResult`: one whose `outcome` is `NO_BEARING` has no `evidenceSufficiency`;
-  - `RegistryReportEvaluation`: a result whose `outcome` is `REJECTION` comes with a `rationale`.
+  - `RequirementCheck`: one with a `needsHumanReviewQuery` has a `needsHumanReviewExplanation`, and
+    one without has none;
+  - `RegistryReportEvaluation`: a result whose `outcome` is `REJECTION` comes with a `rationale`;
+  - `PeriodBoundary`: a boundary is given as a date (`inXSDDate`) or a year (`inXSDgYear`) (two
+    rules), and not both.
 
   Each rule has a `*.SCHEMA-INVALID-*.yaml` example marked `# shacl: not enforced`.
 - **A `pattern` on an identifier slot is not checked by SHACL**, which cannot match a pattern

@@ -30,8 +30,10 @@ versions/<version>/:
 
 `bundle` copies the JSON-LD examples (examples/*.jsonld) into
 versions/<version>/examples/, and the records they reference
-(examples/records/*.jsonld: the Evidence records that claims and evaluations
-cite by IRI, and the Activity records that Evidence names by IRI) into versions/<version>/records/, with the version's context. It
+(examples/records/*.jsonld: the Evidence records that describe the files
+claims, evaluations and requirements cite, the Activity records that Evidence
+names by IRI, and the Reviews that evaluations name) into
+versions/<version>/records/, with the version's context. It
 writes the version's entry in versions/manifest.json: the source revision (the
 git tree hash of src/), the generator versions, the files and their SHA-256
 digests, the validation entry points, the examples and the records.
@@ -42,11 +44,14 @@ exists in the version's JSON Schema and SHACL shapes; every example of every
 version is accepted, or, if invalid, rejected only on the paths the manifest
 names, by both validators, with no network access. SHACL checks each example
 with the version's records and hierarchy, as a graph store holds them, as
-claim-examples.py does: a Claim or Evaluation with every record, an Evidence
-document or records file with the Activity records it can name, and an
-Activity document or records file with none, since it references no record.
-An Evidence record is never merged with the Evidence records, which hold it
-already: merged with itself, it would carry its digest twice. For the version
+claim-examples.py does: an AgentClaim with none, since the agents it names
+are rids; an Activity document or records file with the other Activity
+records, since a correction names the Activity it replaces; an Evidence
+document or records file with the Activity records and the other Evidence
+records, since a revision names the Evidence it revises; and any other
+document with every record. A record is never merged with its own stored
+copy: merged with itself, a blank node in it, such as an Evidence digest,
+would be duplicated. For the version
 src/schema.yaml declares, it also checks that src/ is the source the manifest
 records, that regenerating the artifacts gives the same bytes, that its
 examples are those of examples/, and that its manifest entry is the one
@@ -97,10 +102,13 @@ ARTIFACTS = {
     "hierarchy": "hierarchy.ttl",
 }
 # Classes whose records are documents of their own, and so entry points, besides
-# Claim and its concrete subclasses: claims and evaluations cite Evidence by IRI,
-# and Evidence names the Activity that generated it by IRI.
-RECORD_CLASSES = ("Evidence", "GenericActivity", "Capture")
-ACTIVITY_CLASSES = {"GenericActivity", "Capture"}
+# Claim and its concrete subclasses: Evidence describes the files that claims
+# cite, Evidence names the Activity that generated it by IRI, an evaluation names
+# the Review it was made in, and requirements, requirement sets and claim sets are
+# published on their own.
+RECORD_CLASSES = ("Evidence", "GenericActivity", "Capture", "Review", "GenericRequirement",
+                  "RequirementSet", "ClaimSet")
+ACTIVITY_CLASSES = {"GenericActivity", "Capture", "Review"}
 # The packages whose versions shape the artifacts' bytes: rdflib serializes
 # shacl.ttl, PyYAML writes linkml.yaml.
 GENERATORS = ("linkml", "linkml-runtime", "rdflib", "PyYAML")
@@ -615,24 +623,35 @@ def check_examples(version, entry, failures):
     shapes = rdflib.Graph().parse(out / ARTIFACTS["shacl"], format="turtle")
     view = SchemaView(str(out / ARTIFACTS["linkml"]))
     hierarchy = lexical_graph((out / ARTIFACTS["hierarchy"]).read_text(), "turtle")
-    # The records of each class, as a graph store holds them. A document is
-    # checked with the records it can reference, as claim-examples.py does:
-    # an Activity references none, an Evidence record names Activity records,
-    # and a Claim cites Evidence. An Evidence record is not merged with the
-    # Evidence records, which hold it already: merged with itself, its digest
-    # (a blank node) would be duplicated.
-    stores = {}
+    # The records, one at a time, as a graph store holds them. A document is
+    # checked with the records it can reference, as claim-examples.py does,
+    # but never with its own stored copy, found by the IRIs it types with a
+    # record class: merged with itself, a blank node in it would be
+    # duplicated.
+    records = []
     for record in entry.get("records", []):
-        path = VERSIONS / record["path"]
-        stores[record["class"]] = stores.get(record["class"], rdflib.Graph()) + lexical_graph(path.read_text(), "json-ld")
+        document = json.loads((VERSIONS / record["path"]).read_text())
+        for node in document["@graph"]:
+            text = json.dumps({"@context": document["@context"], **node})
+            records.append((record["class"], lexical_graph(text, "json-ld")))
+    activity_types = {rdflib.URIRef(view.get_uri(name, expand=True)) for name in ACTIVITY_CLASSES}
+    evidence_type = rdflib.URIRef(view.get_uri("Evidence", expand=True))
 
-    def others(class_name):
-        if class_name in ACTIVITY_CLASSES:
-            return rdflib.Graph()
+    def others(class_name, graph):
         merged = rdflib.Graph()
-        for name, graph in stores.items():
-            if name in ACTIVITY_CLASSES or class_name != "Evidence":
-                merged += graph
+        if class_name == "AgentClaim":
+            return merged
+        if class_name in ACTIVITY_CLASSES:
+            own = {s for s, kind in graph.subject_objects(rdflib.RDF.type) if kind in activity_types}
+        elif class_name == "Evidence":
+            own = set(graph.subjects(rdflib.RDF.type, evidence_type))
+        else:
+            own = set()
+        for name, record in records:
+            if class_name in ACTIVITY_CLASSES and name not in ACTIVITY_CLASSES:
+                continue
+            if not own.intersection(record.subjects()):
+                merged += record
         return merged
 
     for record in entry.get("records", []):
@@ -644,7 +663,7 @@ def check_examples(version, entry, failures):
             for node in json.loads(text)["@graph"]
             for error in json_schema_errors(schema, record["class"], data_form(view, node))
         ]
-        conforms, results = shacl_results(shapes, graph + others(record["class"]) + hierarchy)
+        conforms, results = shacl_results(shapes, graph + others(record["class"], graph) + hierarchy)
         if errors:
             failures.append(f"{path}: JSON Schema rejects a record: {errors[0][0]}")
         if not conforms:
@@ -666,7 +685,8 @@ def check_examples(version, entry, failures):
         errors = json_schema_errors(schema, entry_point, data_form(view, document))
         # As a graph store holds it: with the hierarchy and the records it
         # can reference.
-        graph = lexical_graph(text, "json-ld") + hierarchy + others(entry_point)
+        graph = lexical_graph(text, "json-ld")
+        graph = graph + hierarchy + others(entry_point, graph)
         conforms, results = shacl_results(shapes, graph)
         if example["valid"]:
             if errors:

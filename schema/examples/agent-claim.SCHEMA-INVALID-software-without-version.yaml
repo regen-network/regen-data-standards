@@ -1,4 +1,5 @@
 # expect: 'softwareVersion' is a required property
+# rule: An AgentClaim with isVersionOf states its softwareVersion.
 # class: AgentClaim
 # shacl: not enforced
 # An AgentClaim that names the software its agent is a version of states which
