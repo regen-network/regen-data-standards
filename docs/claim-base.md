@@ -202,10 +202,12 @@ classes:
 - Declare set or sequence semantics on every new multivalued slot.
 - Put the period of a domain activity on the activity class, with `prov:startedAtTime` and
   `prov:endedAtTime` for timestamps or date-typed terms such as `schema:startDate` for dates.
-- A claim type that responds to requirements selects `addressesRequirement` from `ClaimVocabulary`:
-  a repeatable reference to exact requirement versions, recording the claimant's intent without
-  implying the requirement applies or is met (an evaluation judges that with `appliesRequirement`).
-  For example, a claim type whose purpose is to answer requirements can require it:
+- A claim type that answers requirements selects `addressesRequirement` from `ClaimVocabulary`, as
+  `GenericClaim` and the C06 claim types do: a repeatable reference to exact requirement versions,
+  recording the claimant's intent without implying the requirement applies or is met (an evaluation
+  judges that with `appliesRequirement`). It is not on the base Claim, so that agent claims and
+  evaluations, which are Claims too, do not have it. A claim type whose purpose is to answer
+  requirements can require it:
 
   ```yaml
   RequirementClaim:
@@ -215,9 +217,7 @@ classes:
       addressesRequirement: {required: true, minimum_cardinality: 1}
   ```
 
-  A shared `RequirementClaim` belongs to WP5
-  ([claims#30](https://github.com/regen-network/claims/issues/30)); the requirement records
-  themselves are in [`Requirement.yaml`](../schema/src/Requirement.yaml).
+  The requirement records themselves are in [`Requirement.yaml`](../schema/src/Requirement.yaml).
 - A claim about a claim set narrows `hasSubject` to `ClaimSetSubject`, with one claim type for each
   kind of statement about a set ([`docs/claim-sets.md`](claim-sets.md)).
 

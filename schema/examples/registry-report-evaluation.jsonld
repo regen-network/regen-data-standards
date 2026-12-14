@@ -492,6 +492,9 @@
     "GenericRequirement": {
       "@id": "GenericRequirement"
     },
+    "GenericRequirementEvaluation": {
+      "@id": "GenericRequirementEvaluation"
+    },
     "Link": {
       "@id": "Link"
     },

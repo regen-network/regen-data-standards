@@ -1,0 +1,17 @@
+# Synthetic example (minted agent rids): Example Registry, which runs the
+# claims service, describes the service across its versions. Each version that
+# runs is its own agent, with its own rid, and its AgentClaim names this agent
+# with isVersionOf, as AgentClaim-example-claims-service-0.4.0.yaml does.
+name: Example Claims Service
+description: >-
+  Runs the executable checks of requirements on the claims a review evaluates.
+claimStatement: >-
+  Example Claims Service is software that runs the executable checks of
+  requirements on the claims a review evaluates.
+inLanguage: en
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAQ59C7Q56CQCTCXX2S
+assertedAt: "2026-07-01T09:00:00+00:00"
+hasSubject:
+  id: https://framework.regen.network/agent/01M8Y8E60VSMKA1C0TS2Z01EZK
+  agentKind: SOFTWARE_AGENT
