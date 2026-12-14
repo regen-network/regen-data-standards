@@ -1,4 +1,5 @@
 # expect: is not valid under any of the given schemas in /creditingPeriod
+# rule: A period boundary is given as a date (inXSDDate) or a year (inXSDgYear).
 # class: C06CohortClaim
 # shacl: not enforced
 # A period boundary gives its value, as a date or a year: an empty boundary

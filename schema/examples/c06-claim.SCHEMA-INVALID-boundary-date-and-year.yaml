@@ -1,4 +1,5 @@
 # expect: should not be valid under {'required': ['inXSDgYear']}
+# rule: A period boundary has one value: inXSDDate or inXSDgYear, not both.
 # class: C06CohortClaim
 # shacl: not enforced
 # One boundary has one value, at one precision: a date or a year, not both.

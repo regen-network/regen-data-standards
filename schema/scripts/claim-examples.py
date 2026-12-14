@@ -63,7 +63,8 @@ line: the generated SHACL does not express rules, so only JSON Schema must
 reject it, and the check reports that SHACL accepts it. The line may give
 another reason in parentheses. A document that breaks a rule names it on a
 "# rule: ..." line, by the rule's title, and the check finds that title on
-the nearest then or else of a JSON Schema error, as the claim service reads
+the nearest then or else of a JSON Schema error, or of one of its errors
+when it is an anyOf, as for an optional nested object, as the claim service reads
 it; an error of a rule without a title fails the check. A document marked "# graph: with the Evidence
 records" is valid on its own ("# expect: accepted alone"), and SHACL must
 reject it merged with the Evidence records, as the graph store merges it. An
@@ -377,15 +378,38 @@ def json_schema_check(bundle, document, class_name):
     return not messages, "\n".join(messages)
 
 
+def rule_errors(error):
+    """The error, or, for an anyOf or oneOf error, the errors of its branches.
+
+    An optional nested object, such as a requirement's requirementCheck, is
+    "anyOf: the object's class, or null", so a rule the object breaks is
+    reported as one anyOf error at the parent slot, and the rule's then or
+    else is only on the path of the error of the class's branch. A branch
+    that failed only on its type, such as null for an object, is left out."""
+    if error.validator not in ("anyOf", "oneOf"):
+        yield error
+        return
+    branches = {}
+    for sub in error.context:
+        branches.setdefault(sub.relative_schema_path[0], []).append(sub)
+    for subs in branches.values():
+        if all(sub.validator == "type" for sub in subs):
+            continue
+        for sub in subs:
+            yield from rule_errors(sub)
+
+
 def rule_titles(bundle, document, class_name):
     """The title of the nearest then or else on each error's schema path, or
     None for an error of a rule that has none, as the claim service reads it
-    (claims ADR 0003 D6). Errors outside a rule are left out."""
+    (claims ADR 0003 D6). Errors outside a rule are left out. An anyOf or
+    oneOf error is read through its branches' errors (rule_errors)."""
     schema = bundle.json_schema
     root = {"$schema": schema["$schema"], "$defs": schema["$defs"], "$ref": f"#/$defs/{class_name}"}
     validator = jsonschema.Draft201909Validator(root, format_checker=jsonschema.Draft201909Validator.FORMAT_CHECKER)
     titles = []
-    for error in validator.iter_errors(yaml.safe_load(Path(document).read_text())):
+    data = yaml.safe_load(Path(document).read_text())
+    for error in (e for top in validator.iter_errors(data) for e in rule_errors(top)):
         # jsonschema leaves the $ref hops out of absolute_schema_path; follow a
         # $ref wherever the next key is not in the subschema, which gives the
         # dereferenced path, the absoluteKeywordLocation the service reads.
