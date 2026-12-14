@@ -80,7 +80,8 @@ grouped by the issuer's `findingLabel`.
 | `Evaluation.yaml` | Replaces `Attestation.yaml`: the abstract `Evaluation is_a Claim`, `GenericEvaluation`, `Scope`, and the program-agnostic kinds: the abstract `RequirementEvaluation` with `GenericRequirementEvaluation`, `EvidenceSupportEvaluation` and `ClaimConsistencyEvaluation`, with their verdict enums. An evaluation can name the `Review` it was made in (`wasGeneratedBy`). | `Claim`, `ClaimVocabulary`, `Requirement` |
 | `Requirement.yaml` | New: the abstract `Requirement`, `GenericRequirement`, `RequirementSet`, `RequirementCheck`, `EvidenceKind` and `Review` (`is_a Activity`). See [requirements.md](requirements.md). | `Activity`, `ClaimVocabulary`, `Evidence` |
 | `RegistryReviewEvaluation.yaml` | New: the `RegistryReviewEvaluation` mixin (issuer role, conditions, required method), the kinds that declare it, `RegistryRequirementEvaluation` (`is_a RequirementEvaluation`), `RegistryFindingEvaluation` and `RegistryReportEvaluation`, `Condition`, and the review enums. | `Evaluation` |
-| `C06Claim.yaml` | New, version 0.1.0: four subject classes, five claim classes. | `Claim`, `ClaimSubject`, `ClaimVocabulary`, `taxonomy` |
+| `Period.yaml` | New: `Period` and `PeriodBoundary`, a period whose boundaries are each a date or only a year, with the OWL-Time slots `hasBeginning`, `hasEnd`, `inXSDDate` and `inXSDgYear`, and the `year` type. A separate module so that any claim type can state a period without importing `C06Claim`. | `core` |
+| `C06Claim.yaml` | New, version 0.1.0: four subject classes, five claim classes. | `Claim`, `ClaimSubject`, `ClaimVocabulary`, `Period`, `taxonomy` |
 
 Requirements and requirement sets are records of their own, defined in
 [`Requirement.yaml`](../schema/src/Requirement.yaml) and described in
@@ -768,7 +769,7 @@ the source.
 | `Evidence` IRI with a fragment (`…pdf#page=16`), `Evidence.locator` | A record IRI minted by the claims service, and the file's Raw IRI without a fragment (`sourceFile`); the position is a selector on an `EvidenceCitation` (`hasEvidenceCitation`) |
 | `Evidence` IRI = the file's Raw IRI (earlier on #90 and #99) | The record has its own minted IRI and names the file in `sourceFile`; a citation's `source` and an `EvidenceSupportEvaluation`'s `hasTarget` name the file; a corrected description is a revision (`wasRevisionOf`) ([discussion](https://github.com/regen-network/claims/pull/63#discussion_r4525147938)) |
 | `Evidence.wasGeneratedBy` (an inlined `Activity`) | The IRI of an `Activity` record of its own: a `GenericActivity`, or a `Capture` for a captured copy. `Activity` is abstract |
-| `DatePeriod` with `startDate` and `endDate` (`schema:startDate`, `schema:endDate`, dates only), on `creditingPeriod` and `permanencePeriod` | `Period` with `hasBeginning` and `hasEnd` (`time:hasBeginning`, `time:hasEnd`), each a `PeriodBoundary` with `inXSDDate` or `inXSDgYear`, so a period can be given in years ([claims#7](https://github.com/regen-network/claims/issues/7)). `startDate: "2021-08-04"` becomes `hasBeginning: {inXSDDate: "2021-08-04"}`. `startDate` and `endDate` are unchanged on `Activity` and `Review` |
+| `DatePeriod` with `startDate` and `endDate` (`schema:startDate`, `schema:endDate`, dates only), on `creditingPeriod` and `permanencePeriod` | `Period` with `hasBeginning` and `hasEnd` (`time:hasBeginning`, `time:hasEnd`), each a `PeriodBoundary` with `inXSDDate` or `inXSDgYear`, defined in `Period.yaml`, so a period can be given in years ([claims#7](https://github.com/regen-network/claims/issues/7)). `startDate: "2021-08-04"` becomes `hasBeginning: {inXSDDate: "2021-08-04"}`. `startDate` and `endDate` are unchanged on `Activity` and `Review` |
 
 ## Known limitations
 
