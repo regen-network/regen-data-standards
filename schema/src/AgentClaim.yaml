@@ -94,7 +94,8 @@ classes:
           whole, which has an AgentClaim of its own with agentKind
           SOFTWARE_AGENT. Only for a version of software.
     rules:
-      - description: >-
+      - title: A software version names the software it is a version of, with isVersionOf.
+        description: >-
           A version of software names the software it is a version of.
           Enforced by the generated JSON Schema; the generated SHACL does
           not express LinkML rules.
@@ -106,7 +107,8 @@ classes:
           slot_conditions:
             isVersionOf:
               value_presence: PRESENT
-      - description: >-
+      - title: An AgentClaim with isVersionOf states its softwareVersion.
+        description: >-
           An AgentClaim that names the software its agent is a version of
           states which version it is. Enforced by the generated JSON Schema;
           the generated SHACL does not express LinkML rules.

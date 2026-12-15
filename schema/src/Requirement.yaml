@@ -198,7 +198,8 @@ classes:
       unmetExplanation:
         required: true
     rules:
-      - description: >-
+      - title: A needsHumanReviewQuery comes with a needsHumanReviewExplanation saying why.
+        description: >-
           A query that can send a requirement to a person says why. Enforced
           by the generated JSON Schema; the generated SHACL does not express
           LinkML rules.
@@ -210,7 +211,8 @@ classes:
           slot_conditions:
             needsHumanReviewExplanation:
               value_presence: PRESENT
-      - description: >-
+      - title: A needsHumanReviewExplanation needs a needsHumanReviewQuery.
+        description: >-
           An explanation for an outcome that no query can produce is an
           error. Enforced by the generated JSON Schema; the generated SHACL
           does not express LinkML rules.

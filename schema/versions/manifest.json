@@ -1,0 +1,430 @@
+{
+  "schema": "https://framework.regen.network/schema/",
+  "latest": "0.1.0",
+  "versions": {
+    "0.1.0": {
+      "source": {
+        "path": "schema/src",
+        "gitTree": "8962a2b06c3aa5427e970be08c91cb7d837e0ce3",
+        "files": {
+          "Activity.yaml": "d5ad9ac8b6ddc32287db329d199d0a3dbf3043d8",
+          "Agent.yaml": "8e61ed99257a09d11c0179d8b62bb3833a192bbc",
+          "AgentClaim.yaml": "87fb08d4d0186805309379551cb78288be521cbd",
+          "BT01ProjectInfo.yaml": "7e398b8c26a0636be1659b41f7cc9c03667b68b5",
+          "BufferPoolAccount.yaml": "59e19688da66066fdc14a2a27560a5c5b56a3fe5",
+          "C01ProjectInfo.yaml": "994223f47da82e9d5721b12294989412a2f91b61",
+          "C02ProjectInfo.yaml": "61db8372cacf0f7a5568b22de85104def050e567",
+          "C06Claim.yaml": "0745dba455f85a8d3918d423dd3c4f0e503219fc",
+          "Claim.yaml": "a21114c3171ce441946a99e532dbd3e30de48d52",
+          "ClaimSet.yaml": "1c4530694637f7efbe5c8892569fa7c7b191c53a",
+          "ClaimSubject.yaml": "471f4c8af93679ae297789ac036612d16b2d2e53",
+          "ClaimVocabulary.yaml": "3494052d41cdf7af8f78e6054d3bfe63b2163e5e",
+          "CreditClassInfo.yaml": "270d8a1ff74272acbc347a8fd321ab5fb9338e85",
+          "CreditProtocol.yaml": "540e73eec30c609d0fc2dcd16ab5c5124b1e6973",
+          "CreditingProgram.yaml": "bd85707c5ee9176c54479a6f1e437f72aca78e2c",
+          "Evaluation.yaml": "32dd1e7b80b36c90d9e007e566a52052a593bb79",
+          "Evidence.yaml": "49a07ebb83252a0536100db642f051fa5056ede7",
+          "Geometry.yaml": "7b599825675e852fbbc399c38dba10f7aa08388a",
+          "Impact.yaml": "ce6fcefeb795cd32d4acb84a114518de4b056990",
+          "Methodology.yaml": "102ebb15fbc2e8940d131e1805898c4016d75f5d",
+          "Period.yaml": "d3e64b344e55584183e6f5dd25fa7b8a35df7db2",
+          "ProjectInfo.yaml": "44a26dc648b1041ed3f56f61ca7ac51e637f8ad8",
+          "ProjectPost.yaml": "114cb094d558747ab3296f240f051a58e918187c",
+          "ProvAlignment.yaml": "d944a0732623355bb9c0d502102e0b577d0bba62",
+          "Registry.yaml": "8cf7f8bdeec4743bf22f21328fb1fdcddc2a6a26",
+          "RegistryReviewEvaluation.yaml": "4e79e60ed702eec2f4a6bd769dced98507c2b382",
+          "Requirement.yaml": "72c8e1347b4d3da932546466e78327cbec7de569",
+          "SDG.yaml": "045b7f48733a2883f435262b1760f1fca349e7e3",
+          "core.yaml": "a42b8798ba2f5c2cacfd2ead094918c85ac61d4a",
+          "schema.yaml": "2ddd5ce7a8e14c655b25515d34dade8efe5e3f26",
+          "taxonomy.yaml": "327af5756fee87b64607c696f60d0a97baf34f43"
+        }
+      },
+      "generators": {
+        "linkml": "1.11.1",
+        "linkml-runtime": "1.11.1",
+        "rdflib": "7.6.0",
+        "PyYAML": "6.0.3"
+      },
+      "files": {
+        "context": {
+          "path": "0.1.0/context.jsonld",
+          "sha256": "abf59c5784a4bc2438b98c1bd32aeeceaf0f0e322a31aa0df2591c0f403fd712"
+        },
+        "json-schema": {
+          "path": "0.1.0/json-schema.json",
+          "sha256": "ba296d5eb2097e60e073df223ac0653afed30f857e7c37e204cb3495ec826d16",
+          "id": "https://framework.regen.network/versions/0.1.0/json-schema.json"
+        },
+        "shacl": {
+          "path": "0.1.0/shacl.ttl",
+          "sha256": "51c2cf77e8570d306fb3176420aedeba5adbd0d25c7d90cbebc6ef86343bcc7d"
+        },
+        "linkml": {
+          "path": "0.1.0/linkml.yaml",
+          "sha256": "f6f3a1145a506d4329bec70ea20dab0ae2b110218939dc2e5400773baceb719a"
+        },
+        "hierarchy": {
+          "path": "0.1.0/hierarchy.ttl",
+          "sha256": "3042a4cf222d46c0124182d2ae527500d0553d34ca4684bb0e1bbf44e84442c2"
+        }
+      },
+      "entryPoints": {
+        "AgentClaim": {
+          "class": "https://framework.regen.network/schema/AgentClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/AgentClaim",
+          "shaclShape": "https://framework.regen.network/schema/AgentClaim"
+        },
+        "C06CohortClaim": {
+          "class": "https://framework.regen.network/schema/C06CohortClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/C06CohortClaim",
+          "shaclShape": "https://framework.regen.network/schema/C06CohortClaim"
+        },
+        "C06PlotClaim": {
+          "class": "https://framework.regen.network/schema/C06PlotClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/C06PlotClaim",
+          "shaclShape": "https://framework.regen.network/schema/C06PlotClaim"
+        },
+        "C06ProjectClaim": {
+          "class": "https://framework.regen.network/schema/C06ProjectClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/C06ProjectClaim",
+          "shaclShape": "https://framework.regen.network/schema/C06ProjectClaim"
+        },
+        "C06SiteClaim": {
+          "class": "https://framework.regen.network/schema/C06SiteClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/C06SiteClaim",
+          "shaclShape": "https://framework.regen.network/schema/C06SiteClaim"
+        },
+        "Capture": {
+          "class": "https://framework.regen.network/schema/Capture",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/Capture",
+          "shaclShape": "https://framework.regen.network/schema/Capture"
+        },
+        "ClaimConsistencyEvaluation": {
+          "class": "https://framework.regen.network/schema/ClaimConsistencyEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/ClaimConsistencyEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/ClaimConsistencyEvaluation"
+        },
+        "ClaimSet": {
+          "class": "https://framework.regen.network/schema/ClaimSet",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/ClaimSet",
+          "shaclShape": "https://framework.regen.network/schema/ClaimSet"
+        },
+        "ClaimSetCompletenessClaim": {
+          "class": "https://framework.regen.network/schema/ClaimSetCompletenessClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/ClaimSetCompletenessClaim",
+          "shaclShape": "https://framework.regen.network/schema/ClaimSetCompletenessClaim"
+        },
+        "Evidence": {
+          "class": "https://framework.regen.network/schema/Evidence",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/Evidence",
+          "shaclShape": "https://framework.regen.network/schema/Evidence"
+        },
+        "EvidenceSupportEvaluation": {
+          "class": "https://framework.regen.network/schema/EvidenceSupportEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/EvidenceSupportEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/EvidenceSupportEvaluation"
+        },
+        "GenericActivity": {
+          "class": "https://framework.regen.network/schema/GenericActivity",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/GenericActivity",
+          "shaclShape": "https://framework.regen.network/schema/GenericActivity"
+        },
+        "GenericClaim": {
+          "class": "https://framework.regen.network/schema/GenericClaim",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/GenericClaim",
+          "shaclShape": "https://framework.regen.network/schema/GenericClaim"
+        },
+        "GenericEvaluation": {
+          "class": "https://framework.regen.network/schema/GenericEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/GenericEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/GenericEvaluation"
+        },
+        "GenericRequirement": {
+          "class": "https://framework.regen.network/schema/GenericRequirement",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/GenericRequirement",
+          "shaclShape": "https://framework.regen.network/schema/GenericRequirement"
+        },
+        "GenericRequirementEvaluation": {
+          "class": "https://framework.regen.network/schema/GenericRequirementEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/GenericRequirementEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/GenericRequirementEvaluation"
+        },
+        "RegistryFindingEvaluation": {
+          "class": "https://framework.regen.network/schema/RegistryFindingEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/RegistryFindingEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/RegistryFindingEvaluation"
+        },
+        "RegistryReportEvaluation": {
+          "class": "https://framework.regen.network/schema/RegistryReportEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/RegistryReportEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/RegistryReportEvaluation"
+        },
+        "RegistryRequirementEvaluation": {
+          "class": "https://framework.regen.network/schema/RegistryRequirementEvaluation",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/RegistryRequirementEvaluation",
+          "shaclShape": "https://framework.regen.network/schema/RegistryRequirementEvaluation"
+        },
+        "RequirementSet": {
+          "class": "https://framework.regen.network/schema/RequirementSet",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/RequirementSet",
+          "shaclShape": "https://framework.regen.network/schema/RequirementSet"
+        },
+        "Review": {
+          "class": "https://framework.regen.network/schema/Review",
+          "jsonSchema": "0.1.0/json-schema.json#/$defs/Review",
+          "shaclShape": "https://framework.regen.network/schema/Review"
+        }
+      },
+      "examples": [
+        {
+          "path": "0.1.0/examples/agent-claim-revision.jsonld",
+          "entryPoint": "AgentClaim",
+          "valid": true,
+          "sha256": "64d61c580de0915d423f3ca79ddb309a82db308444b6d44f6c42ff11a4757a4c"
+        },
+        {
+          "path": "0.1.0/examples/agent-claim-software-version.jsonld",
+          "entryPoint": "AgentClaim",
+          "valid": true,
+          "sha256": "40ad28b2783739fd819081f0cdd2d19f244d57e4362a0805baa1e1c45e17d1f4"
+        },
+        {
+          "path": "0.1.0/examples/agent-claim.jsonld",
+          "entryPoint": "AgentClaim",
+          "valid": true,
+          "sha256": "90286971e4728cdc7f552a02dd8276220ba3d9d2a97f6950455a2f98ea246150"
+        },
+        {
+          "path": "0.1.0/examples/c06-cohort-claim.jsonld",
+          "entryPoint": "C06CohortClaim",
+          "valid": true,
+          "sha256": "095434809c4f893e8b31dbfc0b638e78d205908a46ceedf4acd3b0620cfbdf95"
+        },
+        {
+          "path": "0.1.0/examples/c06-mvp-claim-domain-invalid.jsonld",
+          "entryPoint": "C06SiteClaim",
+          "valid": false,
+          "violates": [
+            "practices"
+          ],
+          "sha256": "b872ea87ca9027d50d8252185905782cb5f2b90e79b9d9633584ec9713253da6"
+        },
+        {
+          "path": "0.1.0/examples/c06-mvp-claim.jsonld",
+          "entryPoint": "C06SiteClaim",
+          "valid": true,
+          "sha256": "971420bda06364a7337aa60679856404b07a20b0c39dbf9cf3c0e21178c9b9db"
+        },
+        {
+          "path": "0.1.0/examples/c06-plot-claim.jsonld",
+          "entryPoint": "C06PlotClaim",
+          "valid": true,
+          "sha256": "4ac8ad8bd5ec4fd074886af47c6c6a63a944fb1935f84c561092ae8a1193ba11"
+        },
+        {
+          "path": "0.1.0/examples/c06-project-claim-statement.jsonld",
+          "entryPoint": "C06ProjectClaim",
+          "valid": true,
+          "sha256": "14dbc64e8273cccd94be2227e9fad90725b27e0e63d4c88fbbab380e0dde4a36"
+        },
+        {
+          "path": "0.1.0/examples/c06-project-claim.jsonld",
+          "entryPoint": "C06ProjectClaim",
+          "valid": true,
+          "sha256": "b5a1918e4001559acedbc17de74afe8e78623370ee451ae802b5a3966e5bb0fd"
+        },
+        {
+          "path": "0.1.0/examples/capture-correction-again.jsonld",
+          "entryPoint": "Capture",
+          "valid": true,
+          "sha256": "fca8cca8a46b97f233d841e96f1e5ac23fc930a93ca8be840f06f33ecb21d325"
+        },
+        {
+          "path": "0.1.0/examples/capture-correction.jsonld",
+          "entryPoint": "Capture",
+          "valid": true,
+          "sha256": "570381ba961fef03730a99e82dc453fd60a2d605fa6a3ac42a4b60d79f6ef64b"
+        },
+        {
+          "path": "0.1.0/examples/capture-refetch.jsonld",
+          "entryPoint": "Capture",
+          "valid": true,
+          "sha256": "e42ed1427499d6e77bcb1fcd7a94b922999e2a9ce658c138a94b9b87afa3bc9f"
+        },
+        {
+          "path": "0.1.0/examples/capture.jsonld",
+          "entryPoint": "Capture",
+          "valid": true,
+          "sha256": "3e3733349f213052a9e989aeb060e41277559a6e48c3fc1c80eb1ad0a35362c5"
+        },
+        {
+          "path": "0.1.0/examples/claim-consistency-evaluation.jsonld",
+          "entryPoint": "ClaimConsistencyEvaluation",
+          "valid": true,
+          "sha256": "9faa061a417bfa938d50daf360182dc4df6b2a1520be68510e76d73348a1fd51"
+        },
+        {
+          "path": "0.1.0/examples/claim-set-completeness-claim.jsonld",
+          "entryPoint": "ClaimSetCompletenessClaim",
+          "valid": true,
+          "sha256": "8e3844190eaf5b033999c4b3cda5393cb31f089092a5ce24dbe0ca125c8308c6"
+        },
+        {
+          "path": "0.1.0/examples/claim-set.jsonld",
+          "entryPoint": "ClaimSet",
+          "valid": true,
+          "sha256": "3d5a38b3196a9289554b036b91300a732978de796cb621d8c204df278ac41dee"
+        },
+        {
+          "path": "0.1.0/examples/evidence-capture.jsonld",
+          "entryPoint": "Evidence",
+          "valid": true,
+          "sha256": "27f77392bfd549a3ede23550cddf138b82610f29edd284fef654a21365f97ce0"
+        },
+        {
+          "path": "0.1.0/examples/evidence-revision.jsonld",
+          "entryPoint": "Evidence",
+          "valid": true,
+          "sha256": "c08bd89fca53310569813b8c562890a5dd1f89c5ad25fdb727add5c1f4bafcee"
+        },
+        {
+          "path": "0.1.0/examples/evidence-support-evaluation.jsonld",
+          "entryPoint": "EvidenceSupportEvaluation",
+          "valid": true,
+          "sha256": "07321565f3cb1b04c42db388f5174d0181e894ee755a281ac478227e00829494"
+        },
+        {
+          "path": "0.1.0/examples/evidence.jsonld",
+          "entryPoint": "Evidence",
+          "valid": true,
+          "sha256": "285197324349c6b872c401f47b818ef6fc663e87975c6987337d36f436dc7871"
+        },
+        {
+          "path": "0.1.0/examples/generic-activity-correction.jsonld",
+          "entryPoint": "GenericActivity",
+          "valid": true,
+          "sha256": "e0d6d3e690e9c272e9df7b16d183725c4af0cfca5c2abd9b557660464c280217"
+        },
+        {
+          "path": "0.1.0/examples/generic-activity.jsonld",
+          "entryPoint": "GenericActivity",
+          "valid": true,
+          "sha256": "851ddbc0271326fd8d3cea7166ac0b227adc97596a7ff8a51a8cf52f64a932f0"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim-dated.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "cb458d3b34a28f0375772a3935cc90bc16ce194ec9a9d335604e9a0461724c33"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim-meeting-statement.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "b493b56ec15b3d23e1992f480b96d41473e340c471e6da84d09d8f62dac64321"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim-participants.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "7f65dd6b9c307954485058a5788092d998afc3170b213468d492043b0e14f126"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim-premises.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "dab8302a207752c781d4b0897b2d6eaf11f1b25467d5ddff607cf1e84b217074"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim-revision.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "f9c028a84be7bf9fed84e72369df3331596c4f531ea9924509d9d63f99bb5981"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim-speakers.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "e44108fdac113188de34355384d70a8c1201a62bc48a49cda4062703e3453900"
+        },
+        {
+          "path": "0.1.0/examples/generic-claim.jsonld",
+          "entryPoint": "GenericClaim",
+          "valid": true,
+          "sha256": "f4f4282d326254362fe68e0eee3e7aa8580cd306e509d7818d879f6a835872bc"
+        },
+        {
+          "path": "0.1.0/examples/generic-evaluation.jsonld",
+          "entryPoint": "GenericEvaluation",
+          "valid": true,
+          "sha256": "30f848884b5b3ba33d83be5c50373fd3bb43e6bd322ba7316c390f642b0e6318"
+        },
+        {
+          "path": "0.1.0/examples/generic-requirement-evaluation.jsonld",
+          "entryPoint": "GenericRequirementEvaluation",
+          "valid": true,
+          "sha256": "e329e5db1c01580a009d0e9c55a5930548548af388c0f89ee1b4dd3a65b51a25"
+        },
+        {
+          "path": "0.1.0/examples/generic-requirement.jsonld",
+          "entryPoint": "GenericRequirement",
+          "valid": true,
+          "sha256": "4c897146fad7ceedcdb3b031964e06ef4892259a2176cf93648043d6a8cd3ddb"
+        },
+        {
+          "path": "0.1.0/examples/registry-finding-evaluation.jsonld",
+          "entryPoint": "RegistryFindingEvaluation",
+          "valid": true,
+          "sha256": "19c5698b4288c515c685ed391ca1529002212bbbb4ccbb5c601d3bc1a2e6615b"
+        },
+        {
+          "path": "0.1.0/examples/registry-report-evaluation.jsonld",
+          "entryPoint": "RegistryReportEvaluation",
+          "valid": true,
+          "sha256": "ce181ea93e5da9313bd47e20898bb2da1e96b7c419bbc1056c5598aeba950084"
+        },
+        {
+          "path": "0.1.0/examples/registry-requirement-evaluation.jsonld",
+          "entryPoint": "RegistryRequirementEvaluation",
+          "valid": true,
+          "sha256": "2f134dc914f48ae07c78c0a1f9f550a018e3fc90e4dcd1ed37f573df4875954f"
+        },
+        {
+          "path": "0.1.0/examples/requirement-set.jsonld",
+          "entryPoint": "RequirementSet",
+          "valid": true,
+          "sha256": "276d6af7c0ab8d527367182948ec6084db4aa71c238ce4046b1f53bf74783578"
+        },
+        {
+          "path": "0.1.0/examples/review.jsonld",
+          "entryPoint": "Review",
+          "valid": true,
+          "sha256": "b338b4045d1e6588c0fa7776f2a31c913a3b6ecd06784fb474d63b5ab2a3cb15"
+        }
+      ],
+      "records": [
+        {
+          "path": "0.1.0/records/capture.jsonld",
+          "class": "Capture",
+          "sha256": "a4f8c17269421c6db18d6a3e8f4dd8420a2f2853917145dcd7309713facce994"
+        },
+        {
+          "path": "0.1.0/records/evidence.jsonld",
+          "class": "Evidence",
+          "sha256": "f4c1f344773f4396c8b53fabdc2f5483feca5096f4a35f606d6e4b5f7011062c"
+        },
+        {
+          "path": "0.1.0/records/generic-activity.jsonld",
+          "class": "GenericActivity",
+          "sha256": "d6cff628698222a149dd614d13df7d003d9b92d6f2762ba8b67d63ec5e777f50"
+        },
+        {
+          "path": "0.1.0/records/review.jsonld",
+          "class": "Review",
+          "sha256": "b9eb3174e028c2e9d27d57ec8d53d34cd23a5368caed7db3643c192bc1f170ee"
+        }
+      ]
+    }
+  }
+}

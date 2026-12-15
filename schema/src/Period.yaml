@@ -47,7 +47,8 @@ classes:
       - inXSDDate
       - inXSDgYear
     rules:
-      - description: >-
+      - title: A period boundary is given as a date (inXSDDate) or a year (inXSDgYear).
+        description: >-
           A boundary without a year is given as a date. Enforced by the
           generated JSON Schema; the generated SHACL does not express LinkML
           rules.
@@ -59,7 +60,8 @@ classes:
           slot_conditions:
             inXSDDate:
               value_presence: PRESENT
-      - description: >-
+      - title: A period boundary is given as a date (inXSDDate) or a year (inXSDgYear).
+        description: >-
           The same requirement stated from the other side: without a date, a
           boundary is given as a year. It adds no constraint, but a boundary
           with no value is then reported for both fields, not only for
@@ -73,7 +75,8 @@ classes:
           slot_conditions:
             inXSDgYear:
               value_presence: PRESENT
-      - description: >-
+      - title: "A period boundary has one value: inXSDDate or inXSDgYear, not both."
+        description: >-
           inXSDDate and inXSDgYear are exclusive: one boundary has one value,
           at one precision. Enforced by the generated JSON Schema; the
           generated SHACL does not express LinkML rules.

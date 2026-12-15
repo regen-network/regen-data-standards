@@ -1,4 +1,5 @@
 # expect: is not valid under any of the given schemas in /requirementCheck
+# rule: A needsHumanReviewQuery comes with a needsHumanReviewExplanation saying why.
 # class: GenericRequirement
 # shacl: not enforced
 # A check that can send a requirement to a person says why. This is a LinkML

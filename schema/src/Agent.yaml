@@ -123,7 +123,8 @@ classes:
       - softwareVersion
       - isVersionOf
     rules:
-      - description: >-
+      - title: A software version names the software it is a version of, with isVersionOf.
+        description: >-
           A version record names the software it is a version of. Enforced
           by the generated JSON Schema; the generated SHACL does not express
           LinkML rules.
@@ -135,7 +136,8 @@ classes:
           slot_conditions:
             isVersionOf:
               value_presence: PRESENT
-      - description: >-
+      - title: A record with isVersionOf states its softwareVersion.
+        description: >-
           A record that names the software it is a version of states which
           version it is. Enforced by the generated JSON Schema; the generated
           SHACL does not express LinkML rules.

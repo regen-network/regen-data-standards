@@ -1,4 +1,5 @@
 # expect: is not valid under any of the given schemas in /requirementCheck
+# rule: A needsHumanReviewExplanation needs a needsHumanReviewQuery.
 # class: GenericRequirement
 # shacl: not enforced
 # An explanation for an outcome that no query of the check can produce is an
