@@ -17,8 +17,10 @@ versions/<version>/:
   a $id unique to the version, https://framework.regen.network/versions/
   <version>/json-schema.json (see json_schema_id),
   and each rule's title on its then and else subschemas (titled_rules);
-- shacl.ttl: the SHACL shapes (gen-shacl), unchanged except that the graph is
-  serialized canonically, so that regenerating it gives the same bytes;
+- shacl.ttl: the SHACL shapes (gen-shacl), unchanged except that each
+  sh:ignoredProperties list is sorted and the graph is serialized canonically,
+  so that regenerating it gives the same bytes on any Python version
+  (sorted_ignored_properties);
 - linkml.yaml: the schema with its imports merged (gen-linkml --mergeimports),
   so that generation and validation can be reproduced without fetching
   imports;
@@ -89,6 +91,7 @@ import rdflib
 from jsonschema.exceptions import best_match
 from linkml_runtime.utils.schemaview import SchemaView
 from pyshacl import validate as shacl_validate
+from rdflib.collection import Collection
 from rdflib.compare import to_canonical_graph
 from rdflib.namespace import SH
 
@@ -284,7 +287,8 @@ def generate_artifact(kind, schema, version=None):
         titled_rules(view, document)
         return json.dumps(document, indent=4) + ending
     if kind == "shacl":
-        return canonical_turtle(rdflib.Graph().parse(data=run("gen-shacl", str(schema)), format="turtle"))
+        shapes = rdflib.Graph().parse(data=run("gen-shacl", str(schema)), format="turtle")
+        return canonical_turtle(sorted_ignored_properties(shapes))
     if kind == "linkml":
         return run("gen-linkml", "--mergeimports", "--no-metadata", "-f", "yaml", str(schema))
     if kind == "hierarchy":
@@ -328,6 +332,19 @@ def titled_rules(view, schema):
             for branch in ("then", "else"):
                 if isinstance(entry.get(branch), dict):
                     entry[branch]["title"] = rule.title
+
+
+def sorted_ignored_properties(shapes):
+    """The shapes, with each sh:ignoredProperties list sorted. gen-shacl builds
+    these lists from a set, and a fixed PYTHONHASHSEED gives a different order
+    on Python 3.10 and 3.11, which changed the string hash; SHACL gives the
+    order no meaning."""
+    for shape, head in list(shapes.subject_objects(SH.ignoredProperties)):
+        properties = sorted(Collection(shapes, head))
+        Collection(shapes, head).clear()
+        shapes.remove((shape, SH.ignoredProperties, head))
+        shapes.add((shape, SH.ignoredProperties, Collection(shapes, rdflib.BNode(), properties).uri))
+    return shapes
 
 
 def canonical_turtle(graph):

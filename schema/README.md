@@ -223,7 +223,9 @@ LinkML 1.11.1, checked with pyshacl 0.40.1:
   enum `meaning` written as a full IRI without a declared prefix, so the value becomes a string
   (SDG). `src/schema.yaml` declares `geo:` and `sdgs:` for this.
 - **`gen-shacl` output order varies between runs.** It is generated with `PYTHONHASHSEED=0` and
-  serialized canonically, so it can be compared byte for byte.
+  serialized canonically, so it can be compared byte for byte. Even with that seed, the order of
+  each `sh:ignoredProperties` list differs between Python 3.10 and 3.11, which changed the string
+  hash, so the published `shacl.ttl` has those lists sorted.
 - **A typed node of a subclass fails `sh:class`** for its superclass unless the validator is given
   the class hierarchy, which is why each version publishes `hierarchy.ttl`.
 - **A `uriorcurie` slot cannot be narrowed to an enum in a subclass**: the generated Python model of

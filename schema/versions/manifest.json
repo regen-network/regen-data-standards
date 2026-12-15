@@ -58,7 +58,7 @@
         },
         "shacl": {
           "path": "0.1.0/shacl.ttl",
-          "sha256": "cf68b24bcbe61fe4c4e74d6e076ff3fa251214ad5b4ff11147d0079a94f2bbb2"
+          "sha256": "51c2cf77e8570d306fb3176420aedeba5adbd0d25c7d90cbebc6ef86343bcc7d"
         },
         "linkml": {
           "path": "0.1.0/linkml.yaml",
