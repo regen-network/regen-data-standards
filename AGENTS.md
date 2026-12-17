@@ -69,9 +69,7 @@ No mystery references — each is a real path that resolves.
 |---|---|
 | [`schema/src/`](schema/src/) | LinkML source schemas — `Claim.yaml`, `Evaluation.yaml`, `Agent.yaml`, `Impact.yaml`, `core.yaml` |
 | [`schema/README.md`](schema/README.md) | Schema build + generation instructions |
-
-Add an ADR directory to this source index when it exists on the target branch; until then,
-link relevant proposed decisions from each PR without treating them as accepted.
+| [`docs/adr/`](docs/adr/README.md) | Decision records. Check each one's status: a proposed decision is not an accepted one |
 
 **External specs.** LinkML identifiers: https://linkml.io/linkml-model/latest/docs/identifier/
 

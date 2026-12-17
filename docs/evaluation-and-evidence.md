@@ -1,5 +1,8 @@
 # Evaluation, Evidence and the C06 claims
 
+> Links to `regen-network/claims` need access to that repository, which is private for now
+> ([why](../README.md#what-you-can-use-today)). New to the model? [Get started](getting-started.md).
+
 This document describes the schemas added for
 [#73 (WP1-06)](https://github.com/regen-network/regen-data-standards/issues/73): the base
 [`Evaluation`](../schema/src/Evaluation.yaml) with its program-agnostic kinds, the Regen Registry

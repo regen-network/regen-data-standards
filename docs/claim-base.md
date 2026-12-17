@@ -1,5 +1,8 @@
 # The base Claim
 
+> Links to `regen-network/claims` need access to that repository, which is private for now
+> ([why](../README.md#what-you-can-use-today)). New to the model? [Get started](getting-started.md).
+
 The base [`Claim`](../schema/src/Claim.yaml) holds the asserted content every claim shares. Claim
 makers author it; validators, reviewers and applications read it. Claim-type schemas extend it with
 domain content. Shared relations live in [`ClaimVocabulary`](../schema/src/ClaimVocabulary.yaml), which

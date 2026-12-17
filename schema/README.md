@@ -1,5 +1,9 @@
 # Schema
 
+> This is the reference for people who maintain or generate the schemas. To use them, see
+> [Get started](../docs/getting-started.md) and [what each published file is for](versions/README.md).
+> Links to `regen-network/claims` need access to that repository, which is private for now.
+
 [LinkML](https://linkml.io/) semantic schemas for Regen Network framework.
 
 These schemas define the structure and semantics for credit class and project metadata in the Regen Network ecosystem. They provide a standardized way to describe:

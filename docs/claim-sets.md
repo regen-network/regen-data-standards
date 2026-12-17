@@ -1,5 +1,8 @@
 # Claim sets
 
+> Links to `regen-network/claims` need access to that repository, which is private for now
+> ([why](../README.md#what-you-can-use-today)). New to the model? [Get started](getting-started.md).
+
 This document describes [`ClaimSet.yaml`](../schema/src/ClaimSet.yaml): the record for a claim set,
 and the Claims that say something about a set. It builds on the base Claim in
 [`docs/claim-base.md`](claim-base.md) and the evaluations in

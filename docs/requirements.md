@@ -1,5 +1,8 @@
 # Requirements, requirement sets and reviews
 
+> Links to `regen-network/claims` need access to that repository, which is private for now
+> ([why](../README.md#what-you-can-use-today)). New to the model? [Get started](getting-started.md).
+
 This document describes [`Requirement.yaml`](../schema/src/Requirement.yaml): the records a program
 publishes to say what it requires, and the review that applies them. They replace the JSON rule
 documents first defined for WP5-01 ([regen-network/claims#30](https://github.com/regen-network/claims/issues/30)),
