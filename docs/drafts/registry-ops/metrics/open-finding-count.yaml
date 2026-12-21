@@ -1,0 +1,36 @@
+# DRAFT metric definition. Not certified.
+identifier: open-finding-count
+name: Unresolved findings in a review
+metricStatement: >-
+  The number of distinct finding labels raised in the review whose most
+  recent finding evaluation has the result unresolved.
+metricUnit: unit:NUM
+readsStore:
+  store: CLAIMS_GRAPH
+  locator: claims engine graph store (WP5; not live on 2026-12-18)
+  accessTool: none yet
+  sensitivity: INTERNAL
+  storeState: IN_BUILD
+sourceQueryLanguage: SPARQL_11
+sourceQuery: |
+  PREFIX rfs: <https://framework.regen.network/schema/>
+  PREFIX prov: <http://www.w3.org/ns/prov#>
+  SELECT (COUNT(DISTINCT ?label) AS ?open) WHERE {
+    ?ev a rfs:RegistryFindingEvaluation ;
+        prov:wasGeneratedBy ?_review_iri ;
+        rfs:findingLabel ?label ;
+        rfs:assertedOn ?d ;
+        rfs:hasResult/rfs:outcome rfs:FindingUnresolved .
+    FILTER NOT EXISTS {
+      ?later a rfs:RegistryFindingEvaluation ;
+             prov:wasGeneratedBy ?_review_iri ;
+             rfs:findingLabel ?label ;
+             rfs:assertedOn ?d2 .
+      FILTER (?d2 > ?d)
+    }
+  }
+termOwner: https://draft.invalid/regen-ops/role/registry-lead
+certification: DRAFT
+knownLimits:
+  - Not run. Findings are joined by label text; two findings with one label in one review would merge.
+  - Two records for one finding on the same day cannot be ordered.

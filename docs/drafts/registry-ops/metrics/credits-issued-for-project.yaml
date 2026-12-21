@@ -1,0 +1,28 @@
+# DRAFT metric definition. Not certified.
+identifier: credits-issued-for-project
+name: Credits issued to a project
+metricStatement: >-
+  The total credits ever issued to one ledger project across all its batches:
+  for each batch, tradable plus retired plus cancelled amounts, summed.
+metricUnit: unit:NUM
+readsStore:
+  store: REGEN_LEDGER
+  locator: regen-1, x/ecocredit
+  accessTool: >-
+    ledger MCP list_credit_batches gives batches with project_id but no amounts
+    and no project filter (checked 2026-12-18); the supply call below has no
+    MCP tool yet
+  sensitivity: PUBLIC
+  storeState: LIVE
+sourceQueryLanguage: REGEN_LEDGER_REST
+sourceQuery: |
+  GET /regen/ecocredit/v1/batches (all pages), keep rows where project_id = {project_id} -> batch denoms
+  for each denom:
+  GET /regen/ecocredit/v1/batches/{denom}/supply            -> tradable_amount, retired_amount, cancelled_amount
+  value = sum(tradable_amount + retired_amount + cancelled_amount)
+termOwner: https://draft.invalid/regen-ops/role/ledger-lead
+certification: DRAFT
+knownLimits:
+  - Both paths are the ones regen-python-mcp's client uses (regen_client.py); the batch list was called through the MCP on 2026-12-18, the supply path was not called.
+  - Counts credits by number, not by tonne or hectare; the unit depends on the credit type.
+  - Credits bridged out or moved into baskets remain counted as tradable in batch supply; confirm.

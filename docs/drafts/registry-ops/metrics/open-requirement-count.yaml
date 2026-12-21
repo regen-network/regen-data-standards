@@ -1,0 +1,42 @@
+# DRAFT metric definition. Not certified. Owner is a proposed role, not a decision.
+identifier: open-requirement-count
+name: Open requirements in a review
+metricStatement: >-
+  The number of requirements in the review's requirement set version whose
+  latest requirement evaluation for this engagement's project is not
+  satisfied or undetermined, or that have no evaluation yet.
+metricUnit: unit:NUM
+readsStore:
+  store: CLAIMS_GRAPH
+  locator: claims engine graph store (in development)
+  accessTool: none yet; interim is registry-review MCP get_mapping_status per session
+  sensitivity: INTERNAL
+  storeState: IN_BUILD
+sourceQueryLanguage: SPARQL_11
+sourceQuery: |
+  PREFIX rfs: <https://framework.regen.network/schema/>
+  PREFIX prov: <http://www.w3.org/ns/prov#>
+  SELECT (COUNT(DISTINCT ?req) AS ?open) WHERE {
+    ?set rfs:hasRequirement ?req .
+    FILTER NOT EXISTS {
+      ?ev a rfs:RegistryRequirementEvaluation ;
+          prov:wasGeneratedBy ?_review_iri ;
+          rfs:appliesRequirement ?req ;
+          rfs:assertedAt ?t ;
+          rfs:hasResult/rfs:outcome rfs:Satisfied .
+      FILTER NOT EXISTS {
+        ?later a rfs:RegistryRequirementEvaluation ;
+               prov:wasGeneratedBy ?_review_iri ;
+               rfs:appliesRequirement ?req ;
+               rfs:assertedAt ?t2 .
+        FILTER (?t2 > ?t)
+      }
+    }
+    ?_review_iri rfs:appliesRequirementSet ?set .
+  }
+termOwner: https://draft.invalid/regen-ops/role/registry-lead
+certification: DRAFT
+knownLimits:
+  - Not run. The graph store is not live, and property IRIs are read from the schema, not from stored records.
+  - Evaluations dated with assertedOn instead of assertedAt are not ordered by this query.
+  - Requirements judged not applicable count as open here; decide whether they should.

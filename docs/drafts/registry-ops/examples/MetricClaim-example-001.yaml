@@ -1,0 +1,11 @@
+# Synthetic example: a software agent's computed value, naming the exact method.
+claimStatement: Example project P-001's registration review has 1 unresolved finding.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAXJP02VYXHM214GRTA
+assertedAt: "2026-03-03T09:00:00+00:00"
+hasSubject:
+  id: https://example.org/registry/engagement/P-001-registration
+usesMetric: https://example.org/placeholder/metric-iri/open-finding-count
+metricValue:
+  numericValue: 1
+  hasUnit: unit:NUM
