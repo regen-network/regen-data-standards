@@ -1,0 +1,9 @@
+# Must FAIL: names an awaited agent but nothing that blocks, and no assertion time.
+claimStatement: Waiting on the developer.
+assertedBy:
+  - https://framework.regen.network/agent/01M728VMAXJP02VYXHM214GRTA
+hasSubject:
+  id: https://example.org/registry/engagement/P-001-registration
+stage: FINDINGS_OPEN
+awaitedFrom:
+  - https://framework.regen.network/agent/01M728VMAEGYMYR3W26QKJ4KXK

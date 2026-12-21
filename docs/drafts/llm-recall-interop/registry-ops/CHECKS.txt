@@ -1,0 +1,17 @@
+# Checks, 2026-12-21, linkml linkml-lint, version 1.11.1
+$ linkml-lint registry-ops.yaml
+✓ No problems found
+$ linkml-validate -C MetricDefinition metrics/credits-issued-for-project.yaml
+No issues found
+$ linkml-validate -C MetricDefinition metrics/open-finding-count.yaml
+No issues found
+$ linkml-validate -C MetricDefinition metrics/open-requirement-count.yaml
+No issues found
+$ linkml-validate -C EngagementStatusClaim examples/EngagementStatusClaim-example-001.yaml
+No issues found
+$ linkml-validate -C EngagementStatusClaim examples/EngagementStatusClaim-invalid-awaited-without-blocker.yaml
+[ERROR] [examples/EngagementStatusClaim-invalid-awaited-without-blocker.yaml/0] 'blockedBy' is a required property in /
+[ERROR] [examples/EngagementStatusClaim-invalid-awaited-without-blocker.yaml/0] 'assertedOn' is a required property in /
+[ERROR] [examples/EngagementStatusClaim-invalid-awaited-without-blocker.yaml/0] 'assertedAt' is a required property in /
+$ linkml-validate -C MetricClaim examples/MetricClaim-example-001.yaml
+No issues found

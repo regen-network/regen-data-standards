@@ -1,0 +1,379 @@
+id: https://draft.invalid/regen-ops/registry
+name: RegistryOps
+version: 0.0.1-draft
+description: >-
+  DRAFT, local, unreviewed. First slice of an operations ontology for Regen
+  Registry agent services: the terms an agent needs to answer "where is this
+  engagement, what blocks the next milestone, and who acts next?" from records
+  instead of from prose. It imports the released claims schema 0.1.0 and adds
+  to it; it copies nothing from it. Every class and slot here is either a
+  proposed addition for regen-data-standards 0.2.0 (annotation canonicalStatus
+  PROPOSED_ADDITION, for Marie's review) or local to operations
+  (OPS_LOCAL). The ".invalid" namespace is deliberate: no IRI is minted until
+  the namespace is decided.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rfs: https://framework.regen.network/schema/
+  rops: https://draft.invalid/regen-ops/
+  prov: http://www.w3.org/ns/prov#
+  schema: http://schema.org/
+  dcterms: http://purl.org/dc/terms/
+imports:
+  - linkml:types
+  - ../../../../schema/versions/0.1.0/linkml
+default_prefix: rops
+default_range: string
+
+classes:
+  # ---- The engagement: one piece of registry work on one project ----
+
+  RegistryEngagement:
+    is_a: Activity
+    class_uri: rops:RegistryEngagement
+    description: >-
+      One piece of registry work for one project, from intake to its close,
+      such as a registration or one issuance. It is a PROV activity that the
+      reviews, findings and the ledger transaction belong to, so that an agent
+      can ask for everything about one engagement. Today this exists only as a
+      row on an internal operations tracker.
+    annotations:
+      canonicalStatus: PROPOSED_ADDITION
+      proposedOwner: Registry lead (role; person not named)
+      bindsTo: OPS_TRACKER
+    slots:
+      - engagementType
+      - concernsProject
+      - underCreditClass
+      - hasReview
+      - startDate
+      - endDate
+    slot_usage:
+      wasAssociatedWith:
+        description: The agents carrying the engagement, such as the Registry Agent leading it.
+      concernsProject:
+        required: true
+      engagementType:
+        required: true
+
+  EngagementSubject:
+    is_a: ClaimSubject
+    class_uri: rops:EngagementSubject
+    description: >-
+      A registry engagement as the subject of a Claim, identified by the
+      engagement's IRI, as ClaimSetSubject does for claim sets.
+    annotations:
+      canonicalStatus: PROPOSED_ADDITION
+      proposedOwner: Schema owner (Marie Gauthier decides scope)
+      bindsTo: CLAIMS_GRAPH
+
+  EngagementStatusClaim:
+    is_a: Claim
+    class_uri: rops:EngagementStatusClaim
+    description: >-
+      The answer to the slice question, as a Claim: an agent's or a person's
+      statement of an engagement's stage, what blocks the next milestone and
+      who is awaited, as of its assertion time. It is derived, not decided:
+      reliesOn names the exact evaluations it was computed from, so the answer
+      can be recomputed and checked at the boundary where an agent emits it.
+      It replaces an operations tracker's free-text "Current position", "Next action" and
+      "Blocker" fields. It is not an approval of anything.
+    annotations:
+      canonicalStatus: PROPOSED_ADDITION
+      proposedOwner: Registry lead (role; person not named)
+      bindsTo: CLAIMS_GRAPH
+    slots:
+      - stage
+      - nextMilestone
+      - blockedBy
+      - awaitedFrom
+    slot_usage:
+      hasSubject:
+        range: EngagementSubject
+      stage:
+        required: true
+    rules:
+      - title: A status that names someone awaited names what blocks.
+        description: >-
+          awaitedFrom is only meaningful with at least one blocking record.
+        preconditions:
+          slot_conditions:
+            awaitedFrom:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            blockedBy:
+              value_presence: PRESENT
+
+  # ---- Metrics as claims with a method ----
+
+  MetricDefinition:
+    mixins:
+      - ProvEntity
+    class_uri: rops:MetricDefinition
+    description: >-
+      One exact version of what a business number means and how it is
+      computed: a statement, a unit, the store it reads and the query that
+      produces it. It is the method a MetricClaim names. A change to the
+      statement or the query is a new version (wasRevisionOf). An agent is
+      served a definition only when its certification is CERTIFIED.
+    annotations:
+      canonicalStatus: PROPOSED_ADDITION
+      proposedOwner: Named per metric (termOwner); the class by the schema owner
+      bindsTo: GIT
+    slots:
+      - identifier
+      - name
+      - metricStatement
+      - metricUnit
+      - readsStore
+      - sourceQuery
+      - sourceQueryLanguage
+      - termOwner
+      - certification
+      - knownLimits
+      - wasRevisionOf
+    slot_usage:
+      identifier:
+        required: true
+      name:
+        required: true
+      metricStatement:
+        required: true
+      readsStore:
+        required: true
+      sourceQuery:
+        required: true
+      termOwner:
+        required: true
+      certification:
+        required: true
+
+  MetricClaim:
+    is_a: Claim
+    class_uri: rops:MetricClaim
+    description: >-
+      One computed value of a metric, as a Claim: who computed it (assertedBy,
+      usually a SoftwareAgent), when, about which subject, by which exact
+      MetricDefinition version, with what value. Two agents that disagree on a
+      number produce two claims naming their methods, which is how the
+      disagreement becomes visible.
+    annotations:
+      canonicalStatus: PROPOSED_ADDITION
+      proposedOwner: Schema owner (Marie Gauthier decides scope)
+      bindsTo: CLAIMS_GRAPH
+    slots:
+      - usesMetric
+      - metricValue
+      - wasGeneratedBy
+    slot_usage:
+      usesMetric:
+        required: true
+      metricValue:
+        required: true
+
+  # ---- Where instances live (operations only, not for the claims schema) ----
+
+  StoreBinding:
+    class_uri: rops:StoreBinding
+    description: >-
+      Where the records behind a term or a metric live and how an agent
+      reaches them: the store, a locator inside it, the tool that reads it and
+      how sensitive it is. Operations metadata; it says nothing about the
+      world and is not proposed for the claims schema.
+    annotations:
+      canonicalStatus: OPS_LOCAL
+      proposedOwner: Operations maintainer (role; person not named)
+      bindsTo: GIT
+    slots:
+      - store
+      - locator
+      - accessTool
+      - sensitivity
+      - storeState
+    slot_usage:
+      store:
+        required: true
+      sensitivity:
+        required: true
+
+slots:
+  engagementType:
+    slot_uri: rops:engagementType
+    range: EngagementType
+    description: The kind of registry work.
+  concernsProject:
+    slot_uri: rops:concernsProject
+    range: uriorcurie
+    description: >-
+      IRI of the project the engagement is about, the same IRI its claims use
+      as hasSubject (an rfs:Project). Its ledger project ID is the project's
+      registryProjectId, not repeated here.
+  underCreditClass:
+    slot_uri: rops:underCreditClass
+    range: uriorcurie
+    description: IRI of the credit class version the engagement is under, as governedBy names it.
+  hasReview:
+    slot_uri: rops:hasReview
+    range: uriorcurie
+    multivalued: true
+    description: IRIs of the Review activities (rfs:Review) carried out in this engagement.
+  stage:
+    slot_uri: rops:stage
+    range: EngagementStage
+    description: Where the engagement is as of the claim's assertion time.
+  nextMilestone:
+    slot_uri: rops:nextMilestone
+    range: Milestone
+    description: >-
+      The next milestone the engagement must reach, as the claims schema's
+      Milestone (registration, pre-issuance, verification).
+  blockedBy:
+    slot_uri: rops:blockedBy
+    range: uriorcurie
+    multivalued: true
+    description: >-
+      IRIs of the exact records that block the next milestone: requirement
+      evaluations whose outcome is not satisfied or undetermined, finding
+      evaluations whose latest result is unresolved, or evaluations carrying a
+      condition due at that milestone. Each must also be in reliesOn.
+  awaitedFrom:
+    slot_uri: rops:awaitedFrom
+    range: uriorcurie
+    multivalued: true
+    description: IRIs of the agents whose response or action is awaited.
+  metricStatement:
+    slot_uri: rops:metricStatement
+    description: What the number means, in one or two sentences a non-specialist can check.
+  metricUnit:
+    slot_uri: rops:metricUnit
+    range: uriorcurie
+    description: IRI of the unit in the QUDT unit vocabulary, as QuantityValue.hasUnit.
+  readsStore:
+    slot_uri: rops:readsStore
+    range: StoreBinding
+    inlined: true
+    description: The store the query reads.
+  sourceQuery:
+    slot_uri: rops:sourceQuery
+    description: >-
+      The query or call that produces the value, exact enough to rerun. Its
+      language is named by sourceQueryLanguage.
+  sourceQueryLanguage:
+    slot_uri: rops:sourceQueryLanguage
+    range: SourceQueryLanguage
+    description: The language or interface the source query is written for.
+  termOwner:
+    slot_uri: rops:termOwner
+    range: uriorcurie
+    description: IRI of the agent who decides what this term means and certifies changes to it.
+  certification:
+    slot_uri: rops:certification
+    range: CertificationStatus
+    description: Whether the owner has reviewed and certified this exact version.
+  knownLimits:
+    slot_uri: rops:knownLimits
+    multivalued: true
+    description: What the number does not cover or where the query can be wrong.
+  usesMetric:
+    slot_uri: rops:usesMetric
+    range: uriorcurie
+    description: IRI of the exact MetricDefinition version the value was computed by.
+  metricValue:
+    slot_uri: rops:metricValue
+    range: QuantityValue
+    inlined: true
+    description: The computed value with its unit.
+  store:
+    slot_uri: rops:store
+    range: Store
+    description: The system holding the records.
+  locator:
+    slot_uri: rops:locator
+    description: Where in the store, such as a module path, a database name or a graph name.
+  accessTool:
+    slot_uri: rops:accessTool
+    description: The tool an agent calls to read it, such as an MCP tool name.
+  sensitivity:
+    slot_uri: rops:sensitivity
+    range: StoreSensitivity
+    description: The access tier of what the store returns.
+  storeState:
+    slot_uri: rops:storeState
+    range: StoreState
+    description: Whether the store can be read by an agent today.
+
+enums:
+  EngagementType:
+    permissible_values:
+      REGISTRATION:
+        description: Registering a project under a credit class.
+      ISSUANCE:
+        description: One issuance of credits to a registered project.
+      CREDIT_CLASS_REVIEW:
+        description: Review of a new credit class or methodology.
+      OTHER:
+        description: Any other registry work.
+  EngagementStage:
+    description: >-
+      Stages of an engagement. Draft list read from an internal operations tracker
+      and the Program Guide milestones; it overlaps the
+      claims schema's Milestone and must be reconciled with it before use.
+    permissible_values:
+      INTAKE:
+        description: Documents are being submitted and checked for completeness.
+      REGISTRY_REVIEW:
+        description: The Registry Agent is reviewing claims against the requirement set.
+      VERIFICATION:
+        description: An independent verifier is validating or verifying.
+      FINDINGS_OPEN:
+        description: Review is done and findings await the proponent's response.
+      READY_FOR_DECISION:
+        description: Nothing blocks; the institutional decision or signature is awaited.
+      COMPLETED:
+        description: The registration or issuance is recorded on the ledger.
+      CLOSED_WITHOUT_COMPLETION:
+        description: Withdrawn, rejected or abandoned.
+  SourceQueryLanguage:
+    permissible_values:
+      SPARQL_11:
+        description: SPARQL 1.1 over the claims graph.
+      REGEN_LEDGER_REST:
+        description: A Regen Ledger REST or gRPC query path.
+      MCP_TOOL_CALL:
+        description: A named MCP tool with its arguments.
+  CertificationStatus:
+    permissible_values:
+      DRAFT:
+        description: Not reviewed by its owner. Agents must not serve it as agreed.
+      CERTIFIED:
+        description: Reviewed and certified by its owner, for this exact version.
+      WITHDRAWN:
+        description: No longer to be used.
+  Store:
+    permissible_values:
+      REGEN_LEDGER:
+        description: Regen Ledger state (public).
+      CLAIMS_GRAPH:
+        description: The claims engine's record store and graph.
+      REGISTRY_REVIEW_MCP:
+        description: Review sessions held by the Registry Review MCP server.
+      OPS_TRACKER:
+        description: An internal operations tracker (not public).
+      KOI:
+        description: The KOI knowledge graph.
+      GIT:
+        description: A git repository.
+  StoreSensitivity:
+    permissible_values:
+      PUBLIC:
+        description: Open to anyone.
+      INTERNAL:
+        description: RND PBC and core contributors.
+  StoreState:
+    permissible_values:
+      LIVE:
+        description: Readable by an agent today.
+      IN_BUILD:
+        description: Being built; not readable yet.
+      PROSE_ONLY:
+        description: Readable, but the needed fact is free text, not a field.
