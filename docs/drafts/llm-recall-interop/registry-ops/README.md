@@ -1,4 +1,6 @@
-# Registry operations slice 1 (draft, not for merge)
+# Worked example: registry operations slice 1 (draft, not for merge)
+
+See `../README.md` for how this relates to Auto Ontology and other semantic layers.
 
 A first operations module for registry agent services. It imports the released claims schema 0.1.0 (`schema/versions/0.1.0/linkml.yaml`) and changes nothing in it. It stays a separate module and is **not proposed for the claims schema**. It is here so the schema owner can read the files, not to be merged as is.
 

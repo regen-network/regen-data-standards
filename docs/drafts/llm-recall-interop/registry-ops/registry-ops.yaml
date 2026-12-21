@@ -20,7 +20,7 @@ prefixes:
   dcterms: http://purl.org/dc/terms/
 imports:
   - linkml:types
-  - ../../../schema/versions/0.1.0/linkml
+  - ../../../../schema/versions/0.1.0/linkml
 default_prefix: rops
 default_range: string
 
